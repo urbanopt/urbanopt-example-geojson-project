@@ -3,8 +3,8 @@
   <schema_version>3.1</schema_version>
   <name>build_residential_model</name>
   <uid>259dc35f-65e8-47d4-913f-69efede5a267</uid>
-  <version_id>f354bf7e-6bf0-4659-a481-e887e8ca2423</version_id>
-  <version_modified>2026-12-07T23:03:03Z</version_modified>
+  <version_id>9a72d513-1b43-41d6-a086-535c92bf360b</version_id>
+  <version_modified>2026-12-07T23:19:43Z</version_modified>
   <xml_checksum>2C38F48B</xml_checksum>
   <class_name>BuildResidentialModel</class_name>
   <display_name>Build Residential Model</display_name>
@@ -88,6 +88,24 @@
       <type>Integer</type>
       <units>#</units>
       <required>true</required>
+      <model_dependent>false</model_dependent>
+    </argument>
+    <argument>
+      <name>geometry_building_num_units</name>
+      <display_name>Geometry: Building Number of Units</display_name>
+      <description>The number of dwelling units in the building.</description>
+      <type>Integer</type>
+      <units>#</units>
+      <required>false</required>
+      <model_dependent>false</model_dependent>
+    </argument>
+    <argument>
+      <name>simulation_control_run_period_calendar_year</name>
+      <display_name>Simulation Control: Run Period Calendar Year</display_name>
+      <description>The calendar year written to the HPXML file. If not provided, the OpenStudio-HPXML default is used.</description>
+      <type>Integer</type>
+      <units>year</units>
+      <required>false</required>
       <model_dependent>false</model_dependent>
     </argument>
     <argument>
@@ -11489,7 +11507,7 @@
       <filename>measure.rb</filename>
       <filetype>rb</filetype>
       <usage_type>script</usage_type>
-      <checksum>78C482CA</checksum>
+      <checksum>1C01BB47</checksum>
     </file>
     <file>
       <filename>constants.rb</filename>
