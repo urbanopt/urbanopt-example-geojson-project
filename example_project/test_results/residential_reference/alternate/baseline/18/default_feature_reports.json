@@ -1,0 +1,378 @@
+{
+  "id": "18",
+  "name": "Residential 5",
+  "directory_name": "C:/OpenStudio/urbanopt-example-geojson-project/example_project/run/baseline_scenario/18",
+  "feature_type": "Building",
+  "timesteps_per_hour": 1,
+  "simulation_status": "Complete",
+  "timeseries_csv": {
+    "path": "C:/OpenStudio/urbanopt-example-geojson-project/example_project/run/baseline_scenario/18/025_default_feature_reports/default_feature_reports.csv",
+    "first_report_datetime": "0",
+    "column_names": [
+      "Datetime",
+      "Electricity:Facility(kWh)",
+      "ElectricityProduced:Facility()",
+      "NaturalGas:Facility(kBtu)",
+      "Propane:Facility(kBtu)",
+      "FuelOilNo2:Facility(kBtu)",
+      "OtherFuels:Facility(kBtu)",
+      "Cooling:Electricity()",
+      "Heating:Electricity(kWh)",
+      "InteriorLights:Electricity(kWh)",
+      "ExteriorLights:Electricity(kWh)",
+      "InteriorEquipment:Electricity(kWh)",
+      "ExteriorEquipment:Electricity()",
+      "Fans:Electricity()",
+      "Pumps:Electricity(kWh)",
+      "WaterSystems:Electricity(kWh)",
+      "HeatRejection:Electricity()",
+      "HeatRejection:NaturalGas(kBtu)",
+      "Heating:NaturalGas(kBtu)",
+      "Cooling:NaturalGas(kBtu)",
+      "WaterSystems:NaturalGas(kBtu)",
+      "InteriorEquipment:NaturalGas(kBtu)",
+      "HeatRejection:Propane(kBtu)",
+      "Heating:Propane(kBtu)",
+      "WaterSystems:Propane(kBtu)",
+      "InteriorEquipment:Propane(kBtu)",
+      "HeatRejection:FuelOilNo2(kBtu)",
+      "Heating:FuelOilNo2(kBtu)",
+      "WaterSystems:FuelOilNo2(kBtu)",
+      "InteriorEquipment:FuelOilNo2(kBtu)",
+      "HeatRejection:OtherFuels(kBtu)",
+      "Heating:OtherFuels(kBtu)",
+      "WaterSystems:OtherFuels(kBtu)",
+      "InteriorEquipment:OtherFuels(kBtu)",
+      "DistrictCooling:Facility()",
+      "DistrictHeatingSteam:Facility()",
+      "DistrictHeatingWater:Facility()",
+      "District Cooling Chilled Water Rate()",
+      "District Cooling Mass Flow Rate()",
+      "District Cooling Inlet Temperature()",
+      "District Cooling Outlet Temperature()",
+      "District Heating Hot Water Rate()",
+      "District Heating Mass Flow Rate()",
+      "District Heating Inlet Temperature()",
+      "District Heating Outlet Temperature()",
+      "Cooling Coil Total Cooling Rate()",
+      "Heating Coil Heating Rate()",
+      "Future_Annual_Electricity_Emissions()",
+      "Future_Hourly_Electricity_Emissions()",
+      "Historical_Annual_Electricity_Emissions()",
+      "Historical_Hourly_Electricity_Emissions()",
+      "Future_Annual_Electricity_Emissions_Intensity()",
+      "Future_Hourly_Electricity_Emissions_Intensity()",
+      "Historical_Annual_Electricity_Emissions_Intensity()",
+      "Historical_Hourly_Electricity_Emissions_Intensity()",
+      "Natural_Gas_Emissions(MT)",
+      "Natural_Gas_Emissions_Intensity(KG/FT2)",
+      "Propane_Emissions(MT)",
+      "Propane_Emissions_Intensity(KG/FT2)",
+      "FuelOilNo2_Emissions(MT)",
+      "FuelOilNo2_Emissions_Intensity(KG/FT2)",
+      "Curtailed EV Power()",
+      "Daily EV Charge Energy Capacity()",
+      "EV Charge Ratio()",
+      "Total Charged EV Energy()",
+      "Total Curtailed EV Energy()",
+      "Total Scheduled EV Energy()",
+      "Emission Intensity Schedule Output()",
+      "EV Charging Effective Schedule()",
+      "EV Charging Original Schedule()",
+      "EV Charging Original Load()",
+      "Zone Thermal Comfort Fanger Model PMV()",
+      "Zone Thermal Comfort Fanger Model PPD()",
+      "Net Electric Energy(kWh)",
+      "Electricity:Facility Power(kW)",
+      "ElectricityProduced:Facility Power(kW)",
+      "Electricity:Facility Apparent Power(kVA)",
+      "ElectricityProduced:Facility Apparent Power(kVA)",
+      "Net Power(kW)",
+      "Net Apparent Power(kVA)",
+      "Ice Thermal Storage End Fraction()",
+      "Cooling Coil Ice Thermal Storage End Fraction()"
+    ]
+  },
+  "location": {
+    "latitude_deg": 42.81263293336041,
+    "longitude_deg": -78.8482325079968,
+    "surface_elevation_ft": 215.0
+  },
+  "program": {
+    "floor_area_sqft": 28632.00170844786,
+    "conditioned_area_sqft": 28632.00170844786,
+    "unconditioned_area_sqft": 0.0,
+    "footprint_area_sqft": 14316.00085422393,
+    "maximum_roof_height_ft": 16.0,
+    "maximum_number_of_stories": 2,
+    "maximum_number_of_stories_above_ground": 2,
+    "number_of_residential_units": 8,
+    "building_types": [
+      {
+        "building_type": "Multifamily",
+        "floor_area": 28632.00000000003,
+        "maximum_occupancy": 16.0
+      }
+    ],
+    "window_area_sqft": {
+      "north_window_area_sqft": 487.174585460282,
+      "south_window_area_sqft": 487.174585460282,
+      "east_window_area_sqft": 243.587292730141,
+      "west_window_area_sqft": 243.587292730141,
+      "total_window_area_sqft": 1461.523756380846
+    },
+    "wall_area_sqft": {
+      "north_wall_area_sqft": 2707.6616653233305,
+      "south_wall_area_sqft": 2707.6616653233305,
+      "east_wall_area_sqft": 1353.7770131095817,
+      "west_wall_area_sqft": 1353.7770131095817,
+      "total_wall_area_sqft": 8122.877356865824
+    },
+    "roof_area_sqft": {
+      "available_roof_area_sqft": 10737.000000000011,
+      "total_roof_area_sqft": 14316.000000000015
+    },
+    "orientation_deg": 0.0,
+    "aspect_ratio": 2.000079510217063
+  },
+  "construction_costs": [
+
+  ],
+  "reporting_periods": [
+    {
+      "start_date": {
+        "month": 1,
+        "day_of_month": 1,
+        "year": "2017"
+      },
+      "end_date": {
+        "month": 12,
+        "day_of_month": 31,
+        "year": "2017"
+      },
+      "total_site_energy_kwh": 336825.0,
+      "total_source_energy_kwh": 1066722.2222222222,
+      "site_EUI_kwh_per_m2": 126.62593984962406,
+      "site_EUI_kbtu_per_ft2": 40.140211546551434,
+      "source_EUI_kwh_per_m2": 401.0233918128655,
+      "source_EUI_kbtu_per_ft2": 127.1237457475171,
+      "net_site_energy_kwh": 336825.0,
+      "net_source_energy_kwh": 1066722.2222222222,
+      "electricity_kwh": 336825.0,
+      "natural_gas_kwh": 0.0,
+      "propane_kwh": 0.0,
+      "fuel_oil_kwh": 0.0,
+      "other_fuels_kwh": 0.0,
+      "district_cooling_kwh": 0.0,
+      "district_heating_steam_kwh": 0.0,
+      "district_heating_water_kwh": 0.0,
+      "water_qbft": 437.43,
+      "electricity_produced_kwh": 336824.44444444444,
+      "end_uses": {
+        "electricity_kwh": {
+          "heating": 251741.66666666666,
+          "cooling": 0.0,
+          "interior_lighting": 26544.444444444445,
+          "exterior_lighting": 2230.5555555555557,
+          "interior_equipment": 39336.11111111111,
+          "exterior_equipment": 0.0,
+          "fans": 0.0,
+          "pumps": 0.0,
+          "heat_rejection": 0.0,
+          "humidification": 0.0,
+          "heat_recovery": 0.0,
+          "water_systems": 16972.222222222223,
+          "refrigeration": 0.0,
+          "generators": 0.0
+        },
+        "natural_gas_kwh": {
+          "heating": 0.0,
+          "cooling": 0.0,
+          "interior_lighting": 0.0,
+          "exterior_lighting": 0.0,
+          "interior_equipment": 0.0,
+          "exterior_equipment": 0.0,
+          "fans": 0.0,
+          "pumps": 0.0,
+          "heat_rejection": 0.0,
+          "humidification": 0.0,
+          "heat_recovery": 0.0,
+          "water_systems": 0.0,
+          "refrigeration": 0.0,
+          "generators": 0.0
+        },
+        "propane_kwh": {
+          "heating": 0.0,
+          "cooling": 0.0,
+          "interior_lighting": 0.0,
+          "exterior_lighting": 0.0,
+          "interior_equipment": 0.0,
+          "exterior_equipment": 0.0,
+          "fans": 0.0,
+          "pumps": 0.0,
+          "heat_rejection": 0.0,
+          "humidification": 0.0,
+          "heat_recovery": 0.0,
+          "water_systems": 0.0,
+          "refrigeration": 0.0,
+          "generators": 0.0
+        },
+        "fuel_oil_kwh": {
+          "heating": 0.0,
+          "cooling": 0.0,
+          "interior_lighting": 0.0,
+          "exterior_lighting": 0.0,
+          "interior_equipment": 0.0,
+          "exterior_equipment": 0.0,
+          "fans": 0.0,
+          "pumps": 0.0,
+          "heat_rejection": 0.0,
+          "humidification": 0.0,
+          "heat_recovery": 0.0,
+          "water_systems": 0.0,
+          "refrigeration": 0.0,
+          "generators": 0.0
+        },
+        "other_fuels_kwh": {
+          "heating": 0.0,
+          "cooling": 0.0,
+          "interior_lighting": 0.0,
+          "exterior_lighting": 0.0,
+          "interior_equipment": 0.0,
+          "exterior_equipment": 0.0,
+          "fans": 0.0,
+          "pumps": 0.0,
+          "heat_rejection": 0.0,
+          "humidification": 0.0,
+          "heat_recovery": 0.0,
+          "water_systems": 0.0,
+          "refrigeration": 0.0,
+          "generators": 0.0
+        },
+        "district_cooling_kwh": {
+          "heating": 0.0,
+          "cooling": 0.0,
+          "interior_lighting": 0.0,
+          "exterior_lighting": 0.0,
+          "interior_equipment": 0.0,
+          "exterior_equipment": 0.0,
+          "fans": 0.0,
+          "pumps": 0.0,
+          "heat_rejection": 0.0,
+          "humidification": 0.0,
+          "heat_recovery": 0.0,
+          "water_systems": 0.0,
+          "refrigeration": 0.0,
+          "generators": 0.0
+        },
+        "district_heating_water_kwh": {
+          "heating": 0.0,
+          "cooling": 0.0,
+          "interior_lighting": 0.0,
+          "exterior_lighting": 0.0,
+          "interior_equipment": 0.0,
+          "exterior_equipment": 0.0,
+          "fans": 0.0,
+          "pumps": 0.0,
+          "heat_rejection": 0.0,
+          "humidification": 0.0,
+          "heat_recovery": 0.0,
+          "water_systems": 0.0,
+          "refrigeration": 0.0,
+          "generators": 0.0
+        },
+        "district_heating_steam_kwh": {
+          "heating": 0.0,
+          "cooling": 0.0,
+          "interior_lighting": 0.0,
+          "exterior_lighting": 0.0,
+          "interior_equipment": 0.0,
+          "exterior_equipment": 0.0,
+          "fans": 0.0,
+          "pumps": 0.0,
+          "heat_rejection": 0.0,
+          "humidification": 0.0,
+          "heat_recovery": 0.0,
+          "water_systems": 0.0,
+          "refrigeration": 0.0,
+          "generators": 0.0
+        },
+        "water_qbft": {
+          "heating": 0.0,
+          "cooling": 0.0,
+          "interior_lighting": 0.0,
+          "exterior_lighting": 0.0,
+          "interior_equipment": 0.0,
+          "exterior_equipment": 0.0,
+          "fans": 0.0,
+          "pumps": 0.0,
+          "heat_rejection": 0.0,
+          "humidification": 0.0,
+          "heat_recovery": 0.0,
+          "water_systems": 121508.33333333333,
+          "refrigeration": 0.0,
+          "generators": 0.0
+        }
+      },
+      "energy_production_kwh": {
+        "electricity_produced": {
+          "photovoltaic": 0.0
+        }
+      },
+      "utility_costs_dollar": [
+        {
+          "fuel_type": "Electricity"
+        },
+        {
+          "fuel_type": "Natural Gas"
+        }
+      ],
+      "comfort_result": {
+        "time_setpoint_not_met_during_occupied_cooling": 2234.0,
+        "time_setpoint_not_met_during_occupied_heating": 0.0,
+        "time_setpoint_not_met_during_occupied_hours": 2234.0,
+        "hours_out_of_comfort_bounds_PMV": 0.0,
+        "hours_out_of_comfort_bounds_PPD": 0.0
+      },
+      "emissions": {
+        "natural_gas_emissions_mt": 0.0,
+        "natural_gas_emissions_intensity_kg_per_ft2": 0.0,
+        "propane_emissions_mt": 0.0,
+        "propane_emissions_intensity_kg_per_ft2": 0.0,
+        "fueloil_no2_emissions_mt": 0.0,
+        "fueloil_no2_emissions_intensity_kg_per_ft2": 0.0
+      }
+    }
+  ],
+  "distributed_generation": {
+    "solar_pv": [
+
+    ],
+    "wind": [
+
+    ],
+    "generator": [
+
+    ],
+    "storage": [
+
+    ]
+  },
+  "power_distribution": {
+  },
+  "thermal_storage": {
+  },
+  "qaqc_flags": {
+    "eui_reasonableness": null,
+    "end_use_by_category": null,
+    "mechanical_system_part_load_efficiency": null,
+    "simultaneous_heating_and_cooling": null,
+    "supply_and_zone_air_temperature": null,
+    "internal_loads": null,
+    "schedules": null,
+    "envelope_r_value": null,
+    "domestic_hot_water": null,
+    "mechanical_system_efficiency": null,
+    "total_qaqc_flags": null
+  }
+}
