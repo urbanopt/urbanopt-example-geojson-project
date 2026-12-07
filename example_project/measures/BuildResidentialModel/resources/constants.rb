@@ -1,5 +1,5 @@
 # *********************************************************************************
-# URBANopt (tm), Copyright (c) Alliance for Sustainable Energy, LLC.
+# URBANopt (tm), Copyright (c) Alliance for Energy Innovation, LLC.
 # See also https://github.com/urbanopt/urbanopt-example-geojson-project/blob/develop/LICENSE.md
 # *********************************************************************************
 
@@ -1477,7 +1477,7 @@ class WholeBuildingConstants
   end
 
   def self.WorkflowDescription
-    return ' See https://github.com/NREL/OpenStudio-BuildStock#workflows for supported workflows using this measure.'
+    return ' See https://github.com/NatLabRockies/OpenStudio-BuildStock#workflows for supported workflows using this measure.'
   end
 
   def self.ExpectedSpaceTypes
