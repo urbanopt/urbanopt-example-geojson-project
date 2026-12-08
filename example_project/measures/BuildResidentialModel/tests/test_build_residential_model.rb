@@ -668,7 +668,7 @@ class BuildResidentialModelTest < Minitest::Test
         end
       end
     end
-    used[:enclosure_roof] += used[:enclosure_ceiling].select { |v| v.start_with?('IECC U-') } # conditioned attics use the ceiling option for the roof
+    used[:enclosure_roof] += used[:enclosure_ceiling].select { |v| v.start_with?('IECC U-') } # conditioned attics and flat roofs use the ceiling option for the roof
     used[:enclosure_ceiling] << 'Uninsulated'
     used[:enclosure_floor_over_foundation] << 'Wood Frame, Uninsulated'
     used[:enclosure_floor_over_garage] << 'Wood Frame, Uninsulated'

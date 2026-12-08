@@ -43,8 +43,9 @@ def residential_template(args, template, climate_zone, logger = Logger.new($stdo
         row[:enclosure_floor_over_foundation] = 'Wood Frame, Uninsulated'
         row[:enclosure_floor_over_garage] = 'Wood Frame, Uninsulated'
       end
-      if args[:geometry_attic_type].start_with?('Attic, Conditioned')
-        # Insulate the roof instead of the ceiling; the enclosure_roof table has the same 'IECC U-x' option names
+      if args[:geometry_attic_type].start_with?('Attic, Conditioned') || args[:geometry_attic_type] == 'Flat Roof'
+        # Insulate the roof instead of the ceiling (a flat roof has no attic floor); the enclosure_roof table has the
+        # same 'IECC U-x' option names
         row[:enclosure_roof] = row[:enclosure_ceiling]
         row[:enclosure_ceiling] = 'Uninsulated'
       end
