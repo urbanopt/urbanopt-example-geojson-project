@@ -553,7 +553,7 @@ module URBANopt
             # mappers/residential/util.rb
             args = {}
             require File.join(File.dirname(__FILE__), 'residential/util')
-            residential(scenario, feature, args, building_type)
+            residential(scenario, feature, args, building_type, @@logger)
 
             # Then onto optional "template" mapping
             # mappers/residential/template/util.rb
@@ -634,7 +634,7 @@ module URBANopt
               end
             end
 
-            build_res_model_args = [:urbanopt_feature_id, :resstock_buildstock_csv_path, :resstock_building_id, :schedules_type, :schedules_random_seed, :schedules_variation, :geometry_num_floors_above_grade, :hpxml_dir, :output_dir]
+            build_res_model_args = [:urbanopt_feature_id, :resstock_buildstock_csv_path, :resstock_building_id, :schedules_type, :schedules_random_seed, :schedules_variation, :geometry_num_floors_above_grade, :geometry_building_num_units, :simulation_control_run_period_calendar_year, :hpxml_dir, :output_dir]
             args.each_key do |arg_name|
               unless default_args.key?(arg_name)
                 next if build_res_model_args.include?(arg_name)
