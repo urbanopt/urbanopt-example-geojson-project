@@ -351,13 +351,15 @@ class BuildResidentialModel < OpenStudio::Measure::ModelMeasure
     end # end units.each_with_index do |unit, unit_num|
 
     # After the HPXML file is created:
-    # 1. URBANopt header items the option-based BuildResidentialHPXML no longer takes (only for HPXML files built here);
-    #    the calendar year must be set before the stochastic schedules are generated
+    # 1. URBANopt header items the option-based BuildResidentialHPXML no longer takes, and air leakage of attached units
+    #    as total leakage (only for HPXML files built here); the calendar year must be set before the stochastic
+    #    schedules are generated
     # 2. BuildResidentialScheduleFile (stochastic schedules)
     # 3. ResStockArgumentsPostHPXML (ResStock samples path only), then the URBANopt header items again
     # 4. HPXMLtoOpenStudio
     if !units.any? { |unit| unit.key?('hpxml_path') }
       return false if !set_urbanopt_hpxml_header(runner, hpxml_path, args)
+      return false if !set_attached_unit_air_leakage_total(runner, hpxml_path)
     end
 
     # BuildResidentialScheduleFile
@@ -608,6 +610,32 @@ class BuildResidentialModel < OpenStudio::Measure::ModelMeasure
     hpxml.header.software_program_version = get_urbanopt_version
     if args.key?(:simulation_control_run_period_calendar_year)
       hpxml.header.sim_calendar_year = Integer(args[:simulation_control_run_period_calendar_year])
+    end
+
+    XMLHelper.write_file(hpxml.to_doc, hpxml_path)
+    return true
+  end
+
+  # For single-family attached and apartment units, BuildResidentialHPXML writes a fixed air leakage (e.g., an IECC
+  # template's ACH50) as 'unit exterior only'. Treat it as the unit's total leakage, which HPXMLtoOpenStudio scales by
+  # the unit's exterior share of its boundary area: the IECC limits come from a whole-unit test, the measure before the
+  # option-based BuildResidentialHPXML took 'unit total' (air_leakage_type), and ResStockArgumentsPostHPXML does the same.
+  # A qualitative leakiness description (e.g., 'Average') already defaults to 'unit total'.
+  def set_attached_unit_air_leakage_total(runner, hpxml_path)
+    hpxml = HPXML.new(hpxml_path: hpxml_path)
+    if !hpxml.errors.empty?
+      hpxml.errors.each { |error| runner.registerError(error) }
+      return false
+    end
+
+    hpxml.buildings.each do |hpxml_bldg|
+      next unless [HPXML::ResidentialTypeSFA, HPXML::ResidentialTypeApartment].include?(hpxml_bldg.building_construction.residential_facility_type)
+
+      hpxml_bldg.air_infiltration_measurements.each do |measurement|
+        next unless measurement.infiltration_type == HPXML::InfiltrationTypeUnitExterior
+
+        measurement.infiltration_type = HPXML::InfiltrationTypeUnitTotal
+      end
     end
 
     XMLHelper.write_file(hpxml.to_doc, hpxml_path)

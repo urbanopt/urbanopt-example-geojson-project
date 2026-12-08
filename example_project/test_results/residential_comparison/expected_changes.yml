@@ -1,0 +1,114 @@
+# Register of expected differences for compare_residential_results.rb.
+# Each entry explains the rows it matches: geojson (combined/alternate), features, comparison
+# (A-B: engine; B-C: workflow) and metrics (substrings of metric names, or '*').
+# Numbers are B -> C annual values from the Phase 6 runs; "swap runs" re-ran C's defaulted in.xml
+# with the named inputs set back to B's values (OpenStudio-HPXML run_simulation.rb, OpenStudio 3.11).
+
+- id: different-resstock-building
+  geojson: combined
+  features: [15, 18]
+  comparison: B-C
+  metrics: '*'
+  reason: >-
+    Different houses. PR 1530's buildstock replaced the old one, so the samples mapper picks other
+    buildings: feature 15 is building 6744 instead of 948 (mapping CSV, vintage relaxed to 1980-99),
+    feature 18 is building 644 instead of 9793. Only sanity checks apply (both run with 0 severe errors).
+
+- id: lighting-defaults
+  geojson: [combined, alternate]
+  features: [14, 15, 16, 17, 18]
+  comparison: B-C
+  metrics: [interior_lighting, exterior_lighting]
+  reason: >-
+    The default mapper now relies on BuildResidentialHPXML's lighting defaults instead of pinning the
+    old ones (Phase 3): interior lighting is about -33% and exterior lighting about -42% in every
+    template and HPXML-directory feature.
+
+- id: electricity-from-lighting
+  geojson: combined
+  features: [14, 16, 17]
+  comparison: B-C
+  metrics: ['electricity (kWh)']
+  reason: >-
+    Mostly lighting (see lighting-defaults). Combined 14: -1,217 kWh, of which lighting -1,112.
+    Combined 16: -2,217 kWh, of which lighting -1,770 and cooling -189. Combined 17: -5,575 kWh, of
+    which lighting -6,025, cooling -928 and plug loads +1,381.
+
+- id: crawlspace-geometry
+  geojson: combined
+  features: [14]
+  comparison: B-C
+  metrics: ['Total site energy', 'natural_gas (kWh)', 'natural_gas: heating', 'electricity: fans', 'HVAC Capacity: Heating']
+  reason: >-
+    The unvented crawlspace is colder. The new geometry adds uninsulated rim joists (R-3.9 to
+    outside), makes the crawlspace walls 4 ft with 1 ft above grade instead of 3 ft fully below
+    grade, and gives an exposed perimeter of 200 ft instead of 173 ft. Swap runs: with those and the
+    floor set back, gas heating is 58.9 MBtu against B's 58.0 (C 68.6). Fans follow the longer
+    heating runtime. The heating capacity (+15%) comes from the floor over the crawlspace:
+    "Wood Frame, Uninsulated" is R-5.3, above Manual J's R-4 threshold for an insulated crawlspace
+    ceiling, so the duct regain factor drops from 0.76 to 0.30 (fix-later item).
+
+- id: basement-geometry
+  geojson: alternate
+  features: [16]
+  comparison: B-C
+  metrics: ['electricity: heating']
+  reason: >-
+    The conditioned basement gains uninsulated rim joists and its walls are 1 ft above grade instead
+    of fully buried, and less lighting means fewer internal gains. Swap runs: with the rim joists and
+    wall depth set back, electric heating is 49.2 MBtu; with lighting too, 45.9 MBtu against B's
+    45.9 (C 54.4).
+
+- id: windows-and-lighting-cooling
+  geojson: combined
+  features: [16, 17]
+  comparison: B-C
+  metrics: ['electricity: cooling']
+  reason: >-
+    Smaller windows (window-to-wall ratio 0.15, the measure default, instead of 0.18), the closest
+    window option (SHGC 0.38 instead of 0.40) and less lighting heat. Swap runs with B's window
+    areas, SHGC and U-factor, then B's lighting: combined 16 cooling 1.56 -> 1.93 -> 2.32 MBtu
+    against B's 2.20; combined 17 5.19 -> 6.30 -> 7.53 MBtu against B's 8.35. The rest of combined
+    17's drop (0.8 MBtu) wasn't traced.
+
+- id: combined-17-total
+  geojson: combined
+  features: [17]
+  comparison: B-C
+  metrics: ['Total site energy']
+  reason: >-
+    -12,906 kWh (-7.7%): lighting -6,025, cooling -928, plug loads +1,381 and fuel oil -7,331
+    (-6.0%, within tolerance; the report doesn't break fuel oil down by end use).
+
+- id: duct-leakage-and-windows-heating-capacity
+  geojson: combined
+  features: [17]
+  comparison: B-C
+  metrics: ['HVAC Capacity: Heating']
+  reason: >-
+    Lower duct leakage and smaller windows. The old IECC template set only duct insulation, so
+    leakage was the old measure's default, 10% supply plus 10% return; the template now uses
+    "10% Leakage, R-8", 10% in total (5% plus 5%), the default mapper's choice in Phase 3. Swap runs
+    on the heating design load (C's in.xml keeps its sized capacity, so the load is compared): C
+    211,924 Btu/h, with B's duct leakage 234,138, and with B's windows too 242,746, against B's
+    240,428.
+
+- id: alternate-15-total
+  geojson: alternate
+  features: [15]
+  comparison: B-C
+  metrics: ['Total site energy']
+  reason: >-
+    -1,864 kWh (-6.0%): lighting -1,417, plug loads -250, heating -242 (-1.3%).
+
+- id: flat-roof-insulation
+  geojson: alternate
+  features: [18]
+  comparison: B-C
+  metrics: ['Total site energy', 'electricity (kWh)', 'electricity: heating', 'HVAC Capacity: Heating']
+  reason: >-
+    The flat roof is now insulated under the IECC template (6d2d134d); the old workflow left it
+    uninsulated (roof design heating load 394,500 -> 23,592 Btu/h in Phase 4). Electric heating
+    249,639 -> 38,114 kWh: the roof takes it to 48,469 kWh (C before the air leakage fix), and
+    treating the apartments' 3 ACH50 as total leakage again, scaled by their exterior share (0.5),
+    takes it the rest of the way.

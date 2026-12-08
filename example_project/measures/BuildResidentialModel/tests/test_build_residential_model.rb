@@ -88,6 +88,13 @@ class BuildResidentialModelTest < Minitest::Test
     return hpxml
   end
 
+  # A fixed air leakage (e.g., an IECC template's ACH50) is the unit's total leakage, not exterior only
+  def _check_air_leakage_unit_total(hpxml)
+    hpxml.buildings.each do |hpxml_bldg|
+      assert_equal([HPXML::InfiltrationTypeUnitTotal], hpxml_bldg.air_infiltration_measurements.map(&:infiltration_type))
+    end
+  end
+
   def test_options_single_family_detached
     @hpxml_path = @run_path / __method__.to_s / 'feature.xml'
     _initialize_option_arguments(geometry_unit_type: 'Single-Family Detached, 2 Stories', num_floors: 2)
@@ -99,12 +106,13 @@ class BuildResidentialModelTest < Minitest::Test
   def test_options_single_family_attached
     @hpxml_path = @run_path / __method__.to_s / 'feature.xml'
     _initialize_option_arguments(geometry_unit_type: 'Single-Family Attached, 1 Story', num_units: 3)
+    @args[:enclosure_air_leakage] = '3 ACH50'
 
     units = BuildResidentialModel.new.get_unit_positions(nil, @args)
     assert_equal(['1 Side: Left', '2 Sides: Left, Right', '1 Side: Right'], units.map { |unit| unit['geometry_attached_walls'] })
 
     _test_measure
-    _check_urbanopt_header(3)
+    _check_air_leakage_unit_total(_check_urbanopt_header(3))
   end
 
   def test_options_multifamily_stacked
@@ -115,6 +123,7 @@ class BuildResidentialModelTest < Minitest::Test
     # Ducts of stacked middle units are entirely in conditioned space, where the default 15% leakage to outside is an error.
     # The default residential mapper sets 10% for the same reason.
     @args[:hvac_ducts] = '10% Leakage, Uninsulated'
+    @args[:enclosure_air_leakage] = '3 ACH50'
 
     units = BuildResidentialModel.new.get_unit_positions(nil, @args)
     assert_equal(['Slab-on-Grade', 'Slab-on-Grade', 'Above Apartment', 'Above Apartment'], units.map { |unit| unit['geometry_foundation_type'] })
@@ -123,7 +132,7 @@ class BuildResidentialModelTest < Minitest::Test
     assert_equal(['1 Side: Back'] * 4, units.map { |unit| unit['geometry_attached_walls'] }) # 2 units per floor, back to back
 
     _test_measure
-    _check_urbanopt_header(4)
+    _check_air_leakage_unit_total(_check_urbanopt_header(4))
   end
 
   def test_options_stale_hpxml_is_replaced
@@ -146,7 +155,6 @@ class BuildResidentialModelTest < Minitest::Test
   end
 
   def test_hpxml_dir
-    skip 'Phase 6: the xml_building/17 fixture is still in the old HPXML namespace'
     # in https://github.com/urbanopt/urbanopt-geojson-gem/blob/develop/lib/urbanopt/geojson/schema/building_properties.json, see:
     # - "hpxml_directory"
 
