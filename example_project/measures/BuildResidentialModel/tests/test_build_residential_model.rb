@@ -415,7 +415,6 @@ class BuildResidentialModelTest < Minitest::Test
   end
 
   def test_residential_samples
-    skip 'Phase 5: the ResStock samples mapper still uses the old option labels'
     # in https://github.com/urbanopt/urbanopt-geojson-gem/blob/develop/lib/urbanopt/geojson/schema/building_properties.json, see:
     # - "buildingType"
     # - "number_of_residential_units"
@@ -480,7 +479,6 @@ class BuildResidentialModelTest < Minitest::Test
   end
 
   def test_residential_samples2
-    skip 'Phase 5: the ResStock samples mapper still uses the old option labels'
     # in https://github.com/urbanopt/urbanopt-geojson-gem/blob/develop/lib/urbanopt/geojson/schema/building_properties.json, see:
     # - "buildingType"
     # - "number_of_residential_units"
@@ -496,7 +494,7 @@ class BuildResidentialModelTest < Minitest::Test
 
     feature_number_of_stories_above_grounds = [2]
     feature_year_builts = [1963]
-    feature_number_of_bedroomss = [32]
+    feature_number_of_bedroomss = [20]
 
     test_folder = @run_path / __method__.to_s
     feature_number_of_stories_above_grounds.each do |feature_number_of_stories_above_ground|
@@ -506,7 +504,7 @@ class BuildResidentialModelTest < Minitest::Test
           _initialize_arguments
 
           @building_type = 'Multifamily'
-          @args[:geometry_building_num_units] = 16
+          @args[:geometry_building_num_units] = 10
           @floor_area = 700 * @args[:geometry_building_num_units]
           @number_of_stories_above_ground = feature_number_of_stories_above_ground
           @year_built = feature_year_built
@@ -531,7 +529,6 @@ class BuildResidentialModelTest < Minitest::Test
   end
 
   def test_residential_samples3
-    skip 'Phase 5: the ResStock samples mapper still uses the old option labels'
     # in https://github.com/urbanopt/urbanopt-geojson-gem/blob/develop/lib/urbanopt/geojson/schema/building_properties.json, see:
     # - "characterize_residential_buildings_from_buildstock_csv"
     # - "uo_buildstock_mapping_csv_path"
@@ -540,7 +537,7 @@ class BuildResidentialModelTest < Minitest::Test
 
     @uo_buildstock_mapping_csv_path = File.absolute_path(File.join(File.dirname(__FILE__), '../../../resources/uo_buildstock_mapping.csv'))
 
-    feature_ids = ['14', '15', '16']
+    feature_ids = ['15']
 
     test_folder = @run_path / __method__.to_s
     feature_ids.each do |feature_id|

@@ -583,16 +583,14 @@ module URBANopt
               begin
                 csv_path = feature.resstock_buildstock_csv_path
                 buildstock_csv_path = File.absolute_path(File.join(File.dirname(__FILE__), '..', csv_path))
-              rescue StandardError
-                @@logger.error("\n resstock_buildstock_csv_path was not assigned by the user.")
+              rescue StandardError # optional: a feature needs only one of the two paths
               end
 
               uo_buildstock_mapping_csv_path = nil
               begin
                 mapping_csv_path = feature.uo_buildstock_mapping_csv_path
                 uo_buildstock_mapping_csv_path = File.absolute_path(File.join(File.dirname(__FILE__), '..', mapping_csv_path))
-              rescue StandardError
-                @@logger.error("\n uo_buildstock_mapping_csv_path was not assigned by the user")
+              rescue StandardError # optional: a feature needs only one of the two paths
               end
 
               require File.join(File.dirname(__FILE__), 'residential/samples/util')

@@ -2,7 +2,7 @@ schema_version: '0.3'
 buildstock_directory: ../../../../resources/residential-measures/ # Relative to this file or absolute
 project_directory: project_national # Relative to buildstock_directory
 output_directory: example_project/measures/BuildResidentialModel/tests/samples/precomputed
-weather_files_url: https://data.nrel.gov/system/files/156/BuildStock_TMY3_FIPS.zip
+weather_files_url: https://data.nlr.gov/system/files/156/Buildstock_TMY3_FIPS-1678817889.zip
 
 sampler:
   type: precomputed
