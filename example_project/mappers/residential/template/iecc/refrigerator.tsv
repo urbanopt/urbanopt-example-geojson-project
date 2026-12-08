@@ -1,4 +1,4 @@
-Dependency=Template Month	Dependency=Template Year	refrigerator_rated_annual_kwh	Source
-		kWh/yr	
-Sep	2020	423	"National ERI Target Procedure ENERGY STAR Certified Homes, Version 3.1 (Rev. 10)"
-Apr	2022	600	Less Efficient Appliance
+Dependency=Template Month	Dependency=Template Year	appliance_refrigerator	Source
+			
+Sep	2020	434 kWh/yr, 100% Usage	National ERI Target Procedure ENERGY STAR Certified Homes, Version 3.1 (Rev. 10). Closest options: 423 kWh/yr -> 434 kWh/yr, 100% Usage
+Apr	2022	574 kWh/yr, 100% Usage	Less Efficient Appliance. Closest options: 600 kWh/yr -> 574 kWh/yr, 100% Usage

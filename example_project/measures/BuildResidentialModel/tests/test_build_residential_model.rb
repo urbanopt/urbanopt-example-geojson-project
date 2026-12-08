@@ -392,7 +392,6 @@ class BuildResidentialModelTest < Minitest::Test
   end
 
   def test_residential_templates
-    skip 'Phase 4: the IECC template mapper still sets the old BuildResidentialHPXML arguments'
     # in https://github.com/urbanopt/urbanopt-geojson-gem/blob/develop/lib/urbanopt/geojson/schema/building_properties.json, see:
     # - "templateType"
 
@@ -655,6 +654,24 @@ class BuildResidentialModelTest < Minitest::Test
       _apply_residential
       record.call
     end
+
+    # Every option name in the IECC template tables
+    template_columns = { enclosure_foundation_wall_basement: :enclosure_foundation_wall, enclosure_foundation_wall_crawlspace: :enclosure_foundation_wall }
+    Dir[File.join(File.dirname(__FILE__), '../../../mappers/residential/template/iecc/*.tsv')].each do |filepath|
+      get_lookup_tsv({}, filepath).each do |row|
+        row.each do |column, value|
+          next if column.is_a?(String) || value.nil? # 'Dependency=' columns, or not set
+
+          name = template_columns.fetch(column, column)
+          assert(choices.key?(name), "#{File.basename(filepath)}: '#{column}' is not a BuildResidentialHPXML choice argument")
+          used[name] << value
+        end
+      end
+    end
+    used[:enclosure_roof] += used[:enclosure_ceiling].select { |v| v.start_with?('IECC U-') } # conditioned attics use the ceiling option for the roof
+    used[:enclosure_ceiling] << 'Uninsulated'
+    used[:enclosure_floor_over_foundation] << 'Wood Frame, Uninsulated'
+    used[:enclosure_floor_over_garage] << 'Wood Frame, Uninsulated'
 
     used.each do |name, values|
       values.uniq.each do |value|
