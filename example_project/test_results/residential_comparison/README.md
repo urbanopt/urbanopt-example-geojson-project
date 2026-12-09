@@ -1,6 +1,6 @@
-# Residential before/after comparison (Phase 6)
+# Residential before/after comparison (Phases 6 and 7)
 
-Compares the residential baseline results before and after the migration to OpenStudio 3.11 and
+Compares the residential baseline and high-efficiency results before and after the migration to OpenStudio 3.11 and
 option-based BuildResidentialHPXML. Every row is within tolerance (Pass) or matches an entry in
 `expected_changes.yml` (Explained).
 
@@ -18,14 +18,21 @@ option-based BuildResidentialHPXML. Every row is within tolerance (Pass) or matc
 | Run | What it is | Where |
 |---|---|---|
 | A | Phase 0 reference: the old workflow on OpenStudio 3.10 | `../residential_reference` |
-| B | A's `feature.xml`, converted to HPXML 5.0 and run through `hpxml_directory` on OpenStudio 3.11 | `run/cmp_b_<geojson>` |
-| C | The migrated workflow on OpenStudio 3.11 | `run/cmp_c_<geojson>` |
+| B | A's `feature.xml`, converted to HPXML 5.0 and run through `hpxml_directory` on OpenStudio 3.11 | `run/cmp_b_<geojson>`, `run/cmp_b_<geojson>_he` |
+| C | The migrated workflow on OpenStudio 3.11 | `run/cmp_c_<geojson>`, `run/cmp_c_<geojson>_he` |
+
+The `_he` runs are the high-efficiency scenario. B always uses the Baseline mapper, because A's
+high-efficiency `feature.xml` already holds the upgrades; C uses the HighEfficiency mapper.
 
 A → B isolates the simulation engine: the same inputs on the new OpenStudio-HPXML.
 B → C isolates the workflow: the mappers and BuildResidentialModel on the new BuildResidentialHPXML.
 
 Both GeoJSONs (`example_project_combined.json` and `example_project_combined_alternate.json`) are
-compared, baseline scenario only, features 14–18.
+compared, baseline and high-efficiency scenarios, features 14–18.
+
+High efficiency is also checked against baseline in C, on total site energy: a feature that A's
+high-efficiency scenario upgraded must use less energy than its C baseline, and one A left unchanged
+(combined 15, 17 and 18, see the migration notes) must stay within 0.1% of it.
 
 ## Tolerances
 
@@ -38,8 +45,8 @@ Taken from the migration plan:
 - sanity checks: the same number of dwelling units, each unit's conditioned floor area within ±1%,
   and no new EnergyPlus severe errors.
 
-A row outside tolerance is Explained when an entry in `expected_changes.yml` matches its GeoJSON,
-feature, comparison and metric. Otherwise it fails, and the script exits with status 1. A non-zero
+A row outside tolerance is Explained when an entry in `expected_changes.yml` matches its scenario,
+GeoJSON, feature, comparison and metric. An entry without `scenarios` applies to baseline only. Otherwise it fails, and the script exits with status 1. A non-zero
 value that becomes zero always counts as outside tolerance. A value that goes from zero to non-zero,
 such as a new end use, is a Warning unless the register explains it.
 
@@ -78,18 +85,22 @@ bundle exec rake "run_baseline[cmp_b_combined.json,cmp_b_combined.csv]"
 bundle exec rake "run_baseline[cmp_b_alternate.json,cmp_b_alternate.csv]"
 bundle exec rake "run_baseline[example_project_combined.json,cmp_c_combined.csv]"
 bundle exec rake "run_baseline[example_project_combined_alternate.json,cmp_c_alternate.csv]"
+bundle exec rake "run_baseline[cmp_b_combined_he.json,cmp_b_combined_he.csv]"
+bundle exec rake "run_baseline[cmp_b_alternate_he.json,cmp_b_alternate_he.csv]"
+bundle exec rake "run_baseline[example_project_combined.json,cmp_c_combined_he.csv]"
+bundle exec rake "run_baseline[example_project_combined_alternate.json,cmp_c_alternate_he.csv]"
 openstudio example_project/test_results/residential_comparison/compare_residential_results.rb
 ```
 
 `run_baseline` skips features that already have `finished.job`, so delete a scenario's run folder
-before running it again.
+before running it again. The `_he` CSVs name the HighEfficiency mapper, so `run_baseline` runs
+them; `run_high_efficiency` would always write to `run/high_efficiency_scenario`.
 
 Afterwards, delete the temporary files: `example_project/cmp_*.json`, `example_project/cmp_*.csv`,
 `example_project/xml_building/cmpB_*` and `example_project/run/cmp_*`.
 
 ## Limitations
 
-- Baseline only. The high-efficiency scenario is compared in Phase 7.
 - Annual results only. Phase 0 didn't keep hourly results, so peaks and monthly totals aren't compared.
 - `default_feature_reports.json` doesn't break fuel oil down by end use, so fuel-oil heating is
   checked only through the fuel-oil total.

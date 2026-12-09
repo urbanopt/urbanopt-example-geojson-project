@@ -6,10 +6,11 @@
 # B: each Phase 0 reference feature.xml, converted to HPXML 5.0, run through hpxml_directory.
 # C: the migrated workflow.
 #
-# Writes, under example_project:
-#   xml_building/cmpB_<geojson>_<id>/feature.xml
-#   cmp_b_<geojson>.json            copy of the GeoJSON whose features 14-18 use hpxml_directory
-#   cmp_b_<geojson>.csv, cmp_c_<geojson>.csv   scenario CSVs with features 14-18
+# Writes, under example_project, for each GeoJSON and scenario (<s> is '' for baseline, '_he' for high efficiency):
+#   xml_building/cmpB_<geojson><s>_<id>/feature.xml
+#   cmp_b_<geojson><s>.json            copy of the GeoJSON whose features 14-18 use hpxml_directory
+#   cmp_b_<geojson><s>.csv, cmp_c_<geojson><s>.csv   scenario CSVs with features 14-18
+# B always uses the Baseline mapper: A's high-efficiency feature.xml already holds the upgrades.
 #
 # usage: openstudio prepare_comparison_runs.rb
 
@@ -19,6 +20,8 @@ require 'json'
 EXAMPLE_DIR = File.expand_path('../..', File.dirname(File.expand_path(__FILE__)))
 GEOJSONS = { 'combined' => 'example_project_combined.json', 'alternate' => 'example_project_combined_alternate.json' }.freeze
 FEATURES = ['14', '15', '16', '17', '18'].freeze
+# scenario => [run-name suffix, mapper class for run C]
+SCENARIOS = { 'baseline' => ['', 'BaselineMapper'], 'high_efficiency' => ['_he', 'HighEfficiencyMapper'] }.freeze
 DROP = ['template', 'characterize_residential_buildings_from_buildstock_csv', 'resstock_buildstock_csv_path',
         'uo_buildstock_mapping_csv_path', 'hpxml_directory'].freeze
 CONDITIONED = ['conditioned space', 'basement - conditioned', 'crawlspace - conditioned', 'attic - conditioned'].freeze
@@ -54,25 +57,27 @@ feature_names = File.readlines(File.join(EXAMPLE_DIR, 'baseline_scenario.csv'), 
                     .map { |l| l.split(',') }.select { |r| FEATURES.include?(r[0]) }.to_h { |r| [r[0], r[1]] }
 
 GEOJSONS.each do |geo, geojson|
-  data = JSON.parse(File.read(File.join(EXAMPLE_DIR, geojson)))
-  data['features'].each do |feature|
-    props = feature['properties']
-    id = props['id']
-    next unless FEATURES.include?(id)
+  SCENARIOS.each do |scenario, (suffix, c_mapper)|
+    data = JSON.parse(File.read(File.join(EXAMPLE_DIR, geojson)))
+    data['features'].each do |feature|
+      props = feature['properties']
+      id = props['id']
+      next unless FEATURES.include?(id)
 
-    reference = File.join(EXAMPLE_DIR, 'test_results', 'residential_reference', geo, 'baseline', id, 'feature.xml')
-    xml, units, notes = convert(File.binread(reference).force_encoding('UTF-8'))
-    folder = "cmpB_#{geo}_#{id}"
-    FileUtils.mkdir_p(File.join(EXAMPLE_DIR, 'xml_building', folder))
-    File.binwrite(File.join(EXAMPLE_DIR, 'xml_building', folder, 'feature.xml'), xml)
-    DROP.each { |k| props.delete(k) }
-    props['hpxml_directory'] = folder
-    props['number_of_residential_units'] = units
-    puts "#{geo} #{id}: #{units} unit(s)#{notes.empty? ? '' : "; #{notes.join('; ')}"}"
-  end
-  File.write(File.join(EXAMPLE_DIR, "cmp_b_#{geo}.json"), JSON.pretty_generate(data))
-  ['b', 'c'].each do |run|
-    rows = ['Feature Id,Feature Name,Mapper Class'] + FEATURES.map { |id| "#{id},#{feature_names[id]},URBANopt::Scenario::BaselineMapper" }
-    File.binwrite(File.join(EXAMPLE_DIR, "cmp_#{run}_#{geo}.csv"), rows.join("\r\n") + "\r\n")
+      reference = File.join(EXAMPLE_DIR, 'test_results', 'residential_reference', geo, scenario, id, 'feature.xml')
+      xml, units, notes = convert(File.binread(reference).force_encoding('UTF-8'))
+      folder = "cmpB_#{geo}#{suffix}_#{id}"
+      FileUtils.mkdir_p(File.join(EXAMPLE_DIR, 'xml_building', folder))
+      File.binwrite(File.join(EXAMPLE_DIR, 'xml_building', folder, 'feature.xml'), xml)
+      DROP.each { |k| props.delete(k) }
+      props['hpxml_directory'] = folder
+      props['number_of_residential_units'] = units
+      puts "#{geo} #{scenario} #{id}: #{units} unit(s)#{notes.empty? ? '' : "; #{notes.join('; ')}"}"
+    end
+    File.write(File.join(EXAMPLE_DIR, "cmp_b_#{geo}#{suffix}.json"), JSON.pretty_generate(data))
+    { 'b' => 'BaselineMapper', 'c' => c_mapper }.each do |run, mapper|
+      rows = ['Feature Id,Feature Name,Mapper Class'] + FEATURES.map { |id| "#{id},#{feature_names[id]},URBANopt::Scenario::#{mapper}" }
+      File.binwrite(File.join(EXAMPLE_DIR, "cmp_#{run}_#{geo}#{suffix}.csv"), rows.join("\r\n") + "\r\n")
+    end
   end
 end

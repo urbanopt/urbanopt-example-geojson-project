@@ -1,10 +1,15 @@
 # Register of expected differences for compare_residential_results.rb.
-# Each entry explains the rows it matches: geojson (combined/alternate), features, comparison
-# (A-B: engine; B-C: workflow) and metrics (substrings of metric names, or '*').
+# Each entry explains the rows it matches: scenarios (baseline/high_efficiency; baseline when absent),
+# geojson (combined/alternate), features, comparison (A-B: engine; B-C: workflow) and metrics
+# (substrings of metric names, or '*'). The first matching entry is reported.
 # Numbers are B -> C annual values from the Phase 6 runs; "swap runs" re-ran C's defaulted in.xml
 # with the named inputs set back to B's values (OpenStudio-HPXML run_simulation.rb, OpenStudio 3.11).
+# Entries that also list high_efficiency have the same cause there: the high-efficiency upgrade
+# effects (C high efficiency - C baseline against B high efficiency - B baseline) are small next to it.
+# The high-efficiency entries at the end cover the rows where the new upgrades themselves differ.
 
 - id: different-resstock-building
+  scenarios: [baseline, high_efficiency]
   geojson: combined
   features: [15, 18]
   comparison: B-C
@@ -15,6 +20,7 @@
     feature 18 is building 644 instead of 9793. Only sanity checks apply (both run with 0 severe errors).
 
 - id: lighting-defaults
+  scenarios: [baseline, high_efficiency]
   geojson: [combined, alternate]
   features: [14, 15, 16, 17, 18]
   comparison: B-C
@@ -22,9 +28,11 @@
   reason: >-
     The default mapper now relies on BuildResidentialHPXML's lighting defaults instead of pinning the
     old ones (Phase 3): interior lighting is about -33% and exterior lighting about -42% in every
-    template and HPXML-directory feature.
+    template and HPXML-directory feature. In high efficiency, lighting is at 75% usage instead of
+    the old 90%, so it drops about -44% (-51% exterior) in the template features.
 
 - id: electricity-from-lighting
+  scenarios: [baseline, high_efficiency]
   geojson: combined
   features: [14, 16, 17]
   comparison: B-C
@@ -35,6 +43,7 @@
     which lighting -6,025, cooling -928 and plug loads +1,381.
 
 - id: crawlspace-geometry
+  scenarios: [baseline, high_efficiency]
   geojson: combined
   features: [14]
   comparison: B-C
@@ -49,6 +58,7 @@
     ceiling, so the duct regain factor drops from 0.76 to 0.30 (fix-later item).
 
 - id: basement-geometry
+  scenarios: [baseline, high_efficiency]
   geojson: alternate
   features: [16]
   comparison: B-C
@@ -60,6 +70,7 @@
     45.9 (C 54.4).
 
 - id: windows-and-lighting-cooling
+  scenarios: [baseline, high_efficiency]
   geojson: combined
   features: [16, 17]
   comparison: B-C
@@ -72,6 +83,7 @@
     17's drop (0.8 MBtu) wasn't traced.
 
 - id: combined-17-total
+  scenarios: [baseline, high_efficiency]
   geojson: combined
   features: [17]
   comparison: B-C
@@ -81,6 +93,7 @@
     (-6.0%, within tolerance; the report doesn't break fuel oil down by end use).
 
 - id: duct-leakage-and-windows-heating-capacity
+  scenarios: [baseline, high_efficiency]
   geojson: combined
   features: [17]
   comparison: B-C
@@ -102,6 +115,7 @@
     -1,864 kWh (-6.0%): lighting -1,417, plug loads -250, heating -242 (-1.3%).
 
 - id: flat-roof-insulation
+  scenarios: [baseline, high_efficiency]
   geojson: alternate
   features: [18]
   comparison: B-C
@@ -112,3 +126,42 @@
     249,639 -> 38,114 kWh: the roof takes it to 48,469 kWh (C before the air leakage fix), and
     treating the apartments' 3 ACH50 as total leakage again, scaled by their exterior share (0.5),
     takes it the rest of the way.
+
+- id: high-efficiency-hot-water-and-gas-appliances
+  scenarios: high_efficiency
+  geojson: [combined, alternate]
+  features: [14, 15, 16, 17, 18]
+  comparison: B-C
+  metrics: [water_systems, 'natural_gas: interior_equipment']
+  reason: >-
+    The new upgrades cut more than the old 90% usage multipliers. Water fixtures go to low flow at
+    75% usage, and the clothes washer and dishwasher (hot water) to 75%. Electric water heating
+    saving, old -> new: alternate 14 -203 -> -747 kWh, 15 -244 -> -897, 16 -286 -> -1,042, 17 -464 ->
+    -1,706, 18 -1,422 -> -5,225; baseline B -> C is within 2% for each. Gas water heating (combined
+    14, 16) is within tolerance at -14% and -13%. The gas dryer and cooking range go to 75% usage, and
+    the template's HERS Reference gas dryer (CEF 3.01) to Natural Gas, Standard (CEF 3.3): gas
+    interior equipment saving, old -> new: combined 14 -119 -> -300 kWh, 16 -105 -> -267.
+
+- id: high-efficiency-totals
+  scenarios: high_efficiency
+  geojson: alternate
+  features: [15, 17]
+  comparison: B-C
+  metrics: ['Total site energy']
+  reason: >-
+    The baseline change plus the larger upgrade. Alternate 15: baseline B -> C -1,864 kWh (-6.0%,
+    see alternate-15-total); high-efficiency saving -1,661 kWh old, -2,722 new. Alternate 17: baseline
+    -4,422 kWh (-4.4%, within tolerance); saving -5,442 old, -8,028 new (lighting -2,750 and water
+    heating -1,706 of it).
+
+- id: high-efficiency-wall-heating-capacity
+  scenarios: high_efficiency
+  geojson: combined
+  features: [16]
+  comparison: B-C
+  metrics: ['HVAC Capacity: Heating']
+  reason: >-
+    Baseline B -> C is -10.0% (55,141 -> 49,634 Btu/h), at the edge of the tolerance. The new wall
+    upgrade is slightly stronger than the old one: Wood Stud, IECC U-0.060 goes to U-0.048 (assembly
+    R-20.83 in in.xml) where the old x1.2 gave R-20.0, so the high-efficiency capacity saving is
+    -2,099 Btu/h against -1,921, and B -> C becomes -10.7%.

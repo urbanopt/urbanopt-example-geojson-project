@@ -9,6 +9,8 @@
 # Only what the GeoJSON describes is set here (plus duct leakage, see residential_hvac). All other arguments take the
 # BuildResidentialHPXML defaults (Baseline.rb fills them in from its measure.xml).
 
+require 'csv'
+
 def residential(scenario, feature, args, building_type, logger = nil)
   '''Assign arguments from geojson file.'''
 
@@ -309,4 +311,109 @@ def residential_appliances(args, logger = nil)
     msg = "Feature ID = #{args[:urbanopt_feature_id]}: BuildResidentialHPXML has no #{fuel.downcase} cooking range or clothes dryer options; "           'using its default (electric) cooking range and clothes dryer.'
     logger.nil? ? warn(msg) : logger.warn(msg)
   end
+end
+
+# High Efficiency upgrades (mappers/HighEfficiency.rb)
+#
+# Picks a better BuildResidentialHPXML option by comparing the properties in the option tables, so any option the
+# baseline produces can be upgraded. For each argument:
+#   match:      columns the upgrade must share with the base option (fuel, construction type, capacity class, ...)
+#   efficiency: column to improve, to the next better value among the matching options; :lower when lower is better,
+#               :by_type when the direction depends on the Efficiency Type column (kWh/yr: lower; factors: higher)
+#   usage:      factor on the usage multiplier; the upgrade takes the closest usage level at or below base x factor
+#   r_factor:   (walls) the smallest assembly R-value at or above base x r_factor, else the highest of that type;
+#               step_up_types lists construction types to try when none of the base type reaches the target
+RESIDENTIAL_HIGH_EFFICIENCY = {
+  enclosure_wall: { match: ['Type'], r_column: 'Assembly R-Value [F-ft2-hr/Btu]', r_factor: 1.2,
+                    step_up_types: { 'WoodStud' => ['DoubleWoodStud'] } },
+  misc_television: { match: ['Annual Energy Use [kWh/yr]'], usage: 0.9 },
+  misc_plug_loads: { match: ['Annual Energy Use [kWh/yr]'], usage: 0.9 },
+  appliance_refrigerator: { efficiency: 'Rated Annual Consumption [kWh/yr]', direction: :lower, usage: 0.9 },
+  lighting: { match: ['Interior Fraction CFL [frac]', 'Interior Fraction LFL [frac]', 'Interior Fraction LED [frac]',
+                      'Exterior Fraction CFL [frac]', 'Exterior Fraction LFL [frac]', 'Exterior Fraction LED [frac]',
+                      'Garage Fraction CFL [frac]', 'Garage Fraction LFL [frac]', 'Garage Fraction LED [frac]'], usage: 0.75 },
+  appliance_clothes_washer: { match: ['Efficiency Type'], efficiency: 'Efficiency [ft3/kWh-cyc]', direction: :higher, usage: 0.75 },
+  appliance_clothes_dryer: { match: ['Fuel Type', 'Drying Method', 'Efficiency Type'], efficiency: 'Efficiency [lb/kWh]', direction: :higher, usage: 0.75 },
+  appliance_dishwasher: { match: ['Efficiency Type', 'Place Setting Capacity [#]'], efficiency: 'Efficiency [kWh/yr or #]', direction: :by_type, usage: 0.75 },
+  appliance_cooking_range_oven: { match: ['Fuel Type', 'Is Induction', 'Is Convection'], usage: 0.75 },
+  dhw_fixtures: { efficiency: 'Low Flow Showers', direction: :higher, usage: 0.75 }
+}.freeze
+
+# Rows that describe a reference or test case rather than equipment to choose
+RESIDENTIAL_HIGH_EFFICIENCY_EXCLUDED = /\A(None\z|Detailed Example|ASHRAE 140|HERS Reference)/.freeze
+
+# { option name => { column => value } } for a BuildResidentialHPXML option table
+def residential_option_table(arg_name)
+  @residential_option_tables ||= {}
+  @residential_option_tables[arg_name] ||= begin
+    path = File.join(File.dirname(__FILE__), '../../resources/residential-measures/resources/hpxml-measures/BuildResidentialHPXML/resources/options', "#{arg_name}.tsv")
+    rows = CSV.read(path, col_sep: "\t")
+    header = rows.shift
+    rows.reject { |r| r[0].to_s.strip.empty? || r[0].start_with?('#') }.to_h { |r| [r[0], header.zip(r).to_h] }
+  end
+end
+
+# A table value as a number: blank usage multipliers mean 1.0, TRUE/FALSE count as 1/0
+def residential_option_number(value, blank = nil)
+  value = value.to_s.strip
+  return blank if value.empty?
+  return 1.0 if value.casecmp('TRUE').zero?
+  return 0.0 if value.casecmp('FALSE').zero?
+
+  Float(value, exception: false)
+end
+
+def residential_option_usage(row)
+  column = row.key?('Usage Multiplier') ? 'Usage Multiplier' : 'Interior Usage Multiplier'
+  residential_option_number(row[column], 1.0)
+end
+
+# Returns the upgraded option for arg_name, or base_option when there is no better one (with a warning)
+def residential_high_efficiency_option(arg_name, base_option, feature_id, logger = nil)
+  spec = RESIDENTIAL_HIGH_EFFICIENCY[arg_name]
+  return base_option if base_option.to_s == 'None' # no appliance
+
+  table = residential_option_table(arg_name)
+  base = table[base_option]
+  if base.nil?
+    raise "Feature ID = #{feature_id}: #{arg_name} option '#{base_option}' isn't in BuildResidentialHPXML's option table #{arg_name}.tsv."
+  end
+
+  options = table.values.reject { |row| row['Option Name'].match?(RESIDENTIAL_HIGH_EFFICIENCY_EXCLUDED) }
+  candidates = options.select { |row| (spec[:match] || []).all? { |c| row[c].to_s.strip == base[c].to_s.strip } }
+  # Lighting: interior, exterior and garage usage move together
+  candidates = candidates.select { |row| ['Exterior Usage Multiplier', 'Garage Usage Multiplier'].all? { |c| row[c].to_s == row['Interior Usage Multiplier'].to_s } } if arg_name == :lighting
+
+  if spec[:r_factor]
+    r = ->(row) { residential_option_number(row[spec[:r_column]]) }
+    target = r.call(base) * spec[:r_factor]
+    reaching = ->(rows) { rows.select { |row| r.call(row) >= target - 1e-6 }.min_by { |row| r.call(row) } }
+    step_up = options.select { |row| (spec[:step_up_types] || {}).fetch(base['Type'], []).include?(row['Type']) }
+    chosen = reaching.call(candidates) || reaching.call(step_up) || candidates.max_by { |row| r.call(row) }
+    chosen = nil if chosen && r.call(chosen) <= r.call(base)
+  else
+    if spec[:efficiency]
+      lower = spec[:direction] == :lower || (spec[:direction] == :by_type && base['Efficiency Type'].to_s.include?('kWh'))
+      eff = ->(row) { residential_option_number(row[spec[:efficiency]]) }
+      base_eff = eff.call(base)
+      values = candidates.map { |row| eff.call(row) }.compact.uniq
+      better = values.select { |v| lower ? v < base_eff - 1e-6 : v > base_eff + 1e-6 }
+      level = better.empty? ? base_eff : (lower ? better.max : better.min)
+      candidates = candidates.select { |row| (eff.call(row) - level).abs <= 1e-6 }
+    end
+    target = residential_option_usage(base) * spec[:usage]
+    below = candidates.select { |row| residential_option_usage(row) <= target + 1e-6 }
+    pool = below.empty? ? candidates : below
+    chosen = pool.min_by { |row| [(residential_option_usage(row) - target).abs, row['Option Name']] }
+  end
+
+  if chosen.nil? || chosen['Option Name'] == base_option
+    msg = "Feature ID = #{feature_id}: High Efficiency found no better #{arg_name} option than '#{base_option}'; it is unchanged."
+    logger.nil? ? warn(msg) : logger.warn(msg)
+    return base_option
+  end
+
+  msg = "Feature ID = #{feature_id}: High Efficiency upgrades #{arg_name} from '#{base_option}' to '#{chosen['Option Name']}'."
+  logger.nil? ? puts(msg) : logger.info(msg)
+  chosen['Option Name']
 end
