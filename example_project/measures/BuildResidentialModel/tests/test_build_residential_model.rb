@@ -5,12 +5,12 @@
 
 # frozen_string_literal: true
 
+require 'openstudio' # must load before minitest_helper, which calls OpenStudio at require time
+require 'openstudio/measure/ShowRunnerOutput'
 require_relative '../../../resources/residential-measures/resources/hpxml-measures/HPXMLtoOpenStudio/resources/minitest_helper'
 require_relative '../../../mappers/residential/util'
 require_relative '../../../mappers/residential/template/util'
 require_relative '../../../mappers/residential/samples/util'
-require 'openstudio'
-require 'openstudio/measure/ShowRunnerOutput'
 require_relative '../measure'
 require 'csv'
 require 'pathname'
