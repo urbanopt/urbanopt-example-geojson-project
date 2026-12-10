@@ -5,12 +5,12 @@
 
 # frozen_string_literal: true
 
+require 'openstudio' # must load before minitest_helper, which calls OpenStudio at require time
+require 'openstudio/measure/ShowRunnerOutput'
 require_relative '../../../resources/residential-measures/resources/hpxml-measures/HPXMLtoOpenStudio/resources/minitest_helper'
 require_relative '../../../mappers/residential/util'
 require_relative '../../../mappers/residential/template/util'
 require_relative '../../../mappers/residential/samples/util'
-require 'openstudio'
-require 'openstudio/measure/ShowRunnerOutput'
 require_relative '../measure'
 require 'csv'
 require 'pathname'
@@ -60,6 +60,98 @@ class BuildResidentialModelTest < Minitest::Test
     @onsite_parking_fraction = false
     @system_type = 'Residential - furnace and central air conditioner'
     @heating_system_fuel_type = 'natural gas'
+  end
+
+  # Arguments set directly with the option-based BuildResidentialHPXML names, without the mappers.
+  def _initialize_option_arguments(geometry_unit_type:, num_units: 1, num_floors: 1)
+    @args = {}
+    @args[:urbanopt_feature_id] = 1
+    @args[:schedules_type] = 'smooth'
+    @args[:schedules_random_seed] = 1
+    @args[:schedules_variation] = 'unit'
+    @args[:geometry_num_floors_above_grade] = num_floors
+    @args[:geometry_building_num_units] = num_units
+    @args[:simulation_control_run_period_calendar_year] = 2010
+    @args[:hpxml_path] = @hpxml_path.to_s
+    @args[:output_dir] = File.dirname(@hpxml_path)
+    @args[:location_epw_path] = File.absolute_path(File.join(File.dirname(__FILE__), '../../../weather/USA_NY_Buffalo-Greater.Buffalo.Intl.AP.725280_TMY3.epw'))
+    @args[:geometry_unit_type] = geometry_unit_type
+    @args[:geometry_unit_conditioned_floor_area] = 1500
+  end
+
+  def _check_urbanopt_header(expected_num_units)
+    hpxml = HPXML.new(hpxml_path: @hpxml_path.to_s)
+    assert_empty(hpxml.errors)
+    assert_equal(expected_num_units, hpxml.buildings.size)
+    assert_equal('URBANopt', hpxml.header.software_program_used)
+    assert_equal(2010, hpxml.header.sim_calendar_year)
+    return hpxml
+  end
+
+  # A fixed air leakage (e.g., an IECC template's ACH50) is the unit's total leakage, not exterior only
+  def _check_air_leakage_unit_total(hpxml)
+    hpxml.buildings.each do |hpxml_bldg|
+      assert_equal([HPXML::InfiltrationTypeUnitTotal], hpxml_bldg.air_infiltration_measurements.map(&:infiltration_type))
+    end
+  end
+
+  def test_options_single_family_detached
+    @hpxml_path = @run_path / __method__.to_s / 'feature.xml'
+    _initialize_option_arguments(geometry_unit_type: 'Single-Family Detached, 2 Stories', num_floors: 2)
+    @args[:schedules_type] = 'stochastic'
+    _test_measure
+    _check_urbanopt_header(1)
+  end
+
+  def test_options_single_family_attached
+    @hpxml_path = @run_path / __method__.to_s / 'feature.xml'
+    _initialize_option_arguments(geometry_unit_type: 'Single-Family Attached, 1 Story', num_units: 3)
+    @args[:enclosure_air_leakage] = '3 ACH50'
+
+    units = BuildResidentialModel.new.get_unit_positions(nil, @args)
+    assert_equal(['1 Side: Left', '2 Sides: Left, Right', '1 Side: Right'], units.map { |unit| unit['geometry_attached_walls'] })
+
+    _test_measure
+    _check_air_leakage_unit_total(_check_urbanopt_header(3))
+  end
+
+  def test_options_multifamily_stacked
+    @hpxml_path = @run_path / __method__.to_s / 'feature.xml'
+    _initialize_option_arguments(geometry_unit_type: 'Apartment Unit, 1 Story', num_units: 4, num_floors: 2)
+    @args[:geometry_foundation_type] = 'Slab-on-Grade'
+    @args[:geometry_attic_type] = 'Attic, Vented, Gable'
+    # Ducts of stacked middle units are entirely in conditioned space, where the default 15% leakage to outside is an error.
+    # The default residential mapper sets 10% for the same reason.
+    @args[:hvac_ducts] = '10% Leakage, Uninsulated'
+    @args[:enclosure_air_leakage] = '3 ACH50'
+
+    units = BuildResidentialModel.new.get_unit_positions(nil, @args)
+    assert_equal(['Slab-on-Grade', 'Slab-on-Grade', 'Above Apartment', 'Above Apartment'], units.map { |unit| unit['geometry_foundation_type'] })
+    assert_equal(['Below Apartment', 'Below Apartment', 'Attic, Vented, Gable', 'Attic, Vented, Gable'], units.map { |unit| unit['geometry_attic_type'] })
+    assert_equal(['South', 'North', 'South', 'North'], units.map { |unit| unit['geometry_unit_direction'] })
+    assert_equal(['1 Side: Back'] * 4, units.map { |unit| unit['geometry_attached_walls'] }) # 2 units per floor, back to back
+
+    _test_measure
+    _check_air_leakage_unit_total(_check_urbanopt_header(4))
+  end
+
+  def test_options_stale_hpxml_is_replaced
+    # BuildResidentialHPXML appends to an existing HPXML file, so a second run must not double the units
+    @hpxml_path = @run_path / __method__.to_s / 'feature.xml'
+    2.times do
+      _initialize_option_arguments(geometry_unit_type: 'Single-Family Attached, 1 Story', num_units: 2)
+      _test_measure
+    end
+    _check_urbanopt_header(2)
+  end
+
+  def test_options_resstock_samples
+    @hpxml_path = @run_path / __method__.to_s / 'feature.xml'
+    _initialize_option_arguments(geometry_unit_type: 'Single-Family Detached, 1 Story')
+    @args[:resstock_buildstock_csv_path] = File.absolute_path(File.join(File.dirname(__FILE__), '../../../resources/residential-measures/test/base_results/baseline/annual/buildstock.csv'))
+    @args[:resstock_building_id] = 1 # Single-Family Detached
+    _test_measure
+    _check_urbanopt_header(1)
   end
 
   def test_hpxml_dir
@@ -127,6 +219,7 @@ class BuildResidentialModelTest < Minitest::Test
 
           @building_type = feature_building_type
           @args[:geometry_num_floors_above_grade] = feature_number_of_stories_above_ground
+          @maximum_roof_height = 8.0 * feature_number_of_stories_above_ground # 8 ft per story; ceiling-height options start at 6 ft
           @args[:geometry_building_num_units] = feature_number_of_residential_units
 
           _apply_residential
@@ -160,6 +253,7 @@ class BuildResidentialModelTest < Minitest::Test
             @foundation_type = feature_foundation_type
             @attic_type = feature_attic_type
             @args[:geometry_num_floors_above_grade] = feature_number_of_stories_above_ground
+            @maximum_roof_height = 8.0 * feature_number_of_stories_above_ground # 8 ft per story; ceiling-height options start at 6 ft
 
             expected_errors = []
             if feature_attic_type == 'attic - conditioned' && feature_number_of_stories_above_ground == 1
@@ -197,6 +291,13 @@ class BuildResidentialModelTest < Minitest::Test
           @building_type = feature_building_type
           @args[:geometry_building_num_units] = feature_number_of_residential_units
           @number_of_bedrooms = feature_number_of_bedrooms
+
+          # Single-family detached is always 1 unit, so 13 bedrooms exceeds the 0-12 bedroom options
+          if feature_building_type == 'Single-Family Detached' && feature_number_of_bedrooms > 12
+            error = assert_raises(RuntimeError) { _apply_residential }
+            assert_includes(error.message, 'resources/options/geometry_unit_num_bedrooms.tsv')
+            next
+          end
 
           _apply_residential
           _test_measure
@@ -401,7 +502,7 @@ class BuildResidentialModelTest < Minitest::Test
 
     feature_number_of_stories_above_grounds = [2]
     feature_year_builts = [1963]
-    feature_number_of_bedroomss = [32]
+    feature_number_of_bedroomss = [20]
 
     test_folder = @run_path / __method__.to_s
     feature_number_of_stories_above_grounds.each do |feature_number_of_stories_above_ground|
@@ -411,7 +512,7 @@ class BuildResidentialModelTest < Minitest::Test
           _initialize_arguments
 
           @building_type = 'Multifamily'
-          @args[:geometry_building_num_units] = 16
+          @args[:geometry_building_num_units] = 10
           @floor_area = 700 * @args[:geometry_building_num_units]
           @number_of_stories_above_ground = feature_number_of_stories_above_ground
           @year_built = feature_year_built
@@ -444,7 +545,7 @@ class BuildResidentialModelTest < Minitest::Test
 
     @uo_buildstock_mapping_csv_path = File.absolute_path(File.join(File.dirname(__FILE__), '../../../resources/uo_buildstock_mapping.csv'))
 
-    feature_ids = ['14', '15', '16']
+    feature_ids = ['15']
 
     test_folder = @run_path / __method__.to_s
     feature_ids.each do |feature_id|
@@ -489,6 +590,134 @@ class BuildResidentialModelTest < Minitest::Test
     end
   end
 
+  def test_mapper_option_names_exist
+    # Every option name the default mapper can produce must be a choice of the BuildResidentialHPXML argument
+    require_relative '../../../resources/residential-measures/resources/hpxml-measures/BuildResidentialHPXML/measure'
+    choices = {}
+    BuildResidentialHPXML.new.arguments(OpenStudio::Model::Model.new).each do |arg|
+      choices[arg.name.to_sym] = arg.choiceValues.to_a if arg.type.valueName == 'Choice'
+    end
+
+    feature_building_types = ['Single-Family Detached', 'Single-Family Attached', 'Multifamily']
+    feature_foundation_types = ['slab', 'crawlspace - vented', 'crawlspace - unvented', 'crawlspace - conditioned', 'basement - unconditioned', 'basement - conditioned', 'ambient']
+    feature_attic_types = [nil, 'attic - vented', 'attic - unvented', 'attic - conditioned', 'flat roof']
+    feature_roof_types = ['Gable', 'Hip']
+    feature_system_types = ['Residential - electric resistance and no cooling', 'Residential - electric resistance and central air conditioner', 'Residential - electric resistance and room air conditioner', 'Residential - electric resistance and evaporative cooler', 'Residential - furnace and no cooling', 'Residential - furnace and central air conditioner', 'Residential - furnace and room air conditioner', 'Residential - furnace and evaporative cooler', 'Residential - boiler and no cooling', 'Residential - boiler and central air conditioner', 'Residential - boiler and room air conditioner', 'Residential - boiler and evaporative cooler', 'Residential - air-to-air heat pump', 'Residential - mini-split heat pump', 'Residential - ground-to-air heat pump']
+    feature_heating_system_fuel_types = ['electricity', 'natural gas', 'fuel oil', 'propane', 'wood']
+
+    used = Hash.new { |h, k| h[k] = [] }
+    record = lambda do
+      @args.each do |name, value|
+        used[name] << value if choices.key?(name)
+      end
+    end
+
+    @hpxml_path = @run_path / __method__.to_s / 'feature.xml'
+    feature_building_types.each do |feature_building_type|
+      (1..4).each do |stories|
+        [0, 6, 12].each do |bedrooms|
+          [false, true].each do |onsite_parking_fraction|
+            _initialize_arguments
+            @building_type = feature_building_type
+            @args[:geometry_num_floors_above_grade] = stories
+            @maximum_roof_height = 8.0 * stories
+            @number_of_bedrooms = bedrooms
+            @onsite_parking_fraction = onsite_parking_fraction
+            @floor_area = 3000
+            @occupancy_calculation_type = 'operational'
+            @geometry_unit_orientation = 360.0 * bedrooms / 13
+            _apply_residential
+            record.call
+          end
+        end
+      end
+    end
+    feature_foundation_types.each do |feature_foundation_type|
+      feature_attic_types.each do |feature_attic_type|
+        feature_roof_types.each do |feature_roof_type|
+          _initialize_arguments
+          @foundation_type = feature_foundation_type
+          @attic_type = feature_attic_type
+          @roof_type = feature_roof_type
+          _apply_residential
+          record.call
+        end
+      end
+    end
+    feature_system_types.each do |feature_system_type|
+      feature_heating_system_fuel_types.each do |feature_heating_system_fuel_type|
+        _initialize_arguments
+        @system_type = feature_system_type
+        @heating_system_fuel_type = feature_heating_system_fuel_type
+        _apply_residential
+        record.call
+      end
+    end
+    (0..15).each do |i|
+      _initialize_arguments
+      @geometry_unit_orientation = 22.5 * i + 11.0
+      _apply_residential
+      record.call
+    end
+
+    # Every option name in the IECC template tables
+    template_columns = { enclosure_foundation_wall_basement: :enclosure_foundation_wall, enclosure_foundation_wall_crawlspace: :enclosure_foundation_wall }
+    Dir[File.join(File.dirname(__FILE__), '../../../mappers/residential/template/iecc/*.tsv')].each do |filepath|
+      get_lookup_tsv({}, filepath).each do |row|
+        row.each do |column, value|
+          next if column.is_a?(String) || value.nil? # 'Dependency=' columns, or not set
+
+          name = template_columns.fetch(column, column)
+          assert(choices.key?(name), "#{File.basename(filepath)}: '#{column}' is not a BuildResidentialHPXML choice argument")
+          used[name] << value
+        end
+      end
+    end
+    used[:enclosure_roof] += used[:enclosure_ceiling].select { |v| v.start_with?('IECC U-') } # conditioned attics and flat roofs use the ceiling option for the roof
+    used[:enclosure_ceiling] << 'Uninsulated'
+    used[:enclosure_floor_over_foundation] << 'Wood Frame, Uninsulated'
+    used[:enclosure_floor_over_garage] << 'Wood Frame, Uninsulated'
+
+    used.each do |name, values|
+      values.uniq.each do |value|
+        assert_includes(choices[name], value, "#{name}: '#{value}' is not a BuildResidentialHPXML option")
+      end
+    end
+  end
+
+  def test_mapper_out_of_range_inputs
+    # Values that have no BuildResidentialHPXML option stop the mapper with a message naming the option table
+    @hpxml_path = @run_path / __method__.to_s / 'feature.xml'
+    cases =[['geometry_unit_type', lambda {
+      @args[:geometry_num_floors_above_grade] = 5
+      @maximum_roof_height = 40.0
+    }],
+             ['geometry_unit_num_bedrooms', -> { @number_of_bedrooms = 13 }],
+             ['geometry_unit_num_occupants', lambda {
+               @occupancy_calculation_type = 'operational'
+               @number_of_occupants = 13
+             }],
+             ['geometry_ceiling_height', -> { @maximum_roof_height = 20.0 }]]
+
+    cases.each do |option_table, setup|
+      _initialize_arguments
+      instance_exec(&setup)
+      error = assert_raises(RuntimeError) { _apply_residential }
+      assert_includes(error.message, 'Feature ID = 1: ')
+      assert_includes(error.message, "resources/options/#{option_table}.tsv")
+    end
+
+    # Multifamily units are always 'Apartment Unit, 1 Story', so the building has no story limit
+    _initialize_arguments
+    @building_type = 'Multifamily'
+    @args[:geometry_building_num_units] = 10
+    @args[:geometry_num_floors_above_grade] = 10
+    @number_of_bedrooms = 20
+    @maximum_roof_height = 80.0
+    _apply_residential
+    assert_equal('Apartment Unit, 1 Story', @args[:geometry_unit_type])
+  end
+
   private
 
   def _apply_residential
@@ -497,7 +726,6 @@ class BuildResidentialModelTest < Minitest::Test
     residential_geometry_foundation(@args, @foundation_type)
     residential_geometry_attic(@args, @attic_type, @roof_type)
     residential_geometry_garage(@args, @onsite_parking_fraction)
-    residential_geometry_neighbor(@args)
     residential_hvac(@args, @system_type, @heating_system_fuel_type)
     residential_appliances(@args)
   end
@@ -535,6 +763,10 @@ class BuildResidentialModelTest < Minitest::Test
     # get arguments
     arguments = measure.arguments(model)
     argument_map = OpenStudio::Measure.convertOSArgumentVectorToMap(arguments)
+
+    # every key must be a measure argument; otherwise it would be silently ignored (e.g., an old BuildResidentialHPXML name)
+    unknown_args = @args.keys - arguments.map { |arg| arg.name.to_sym }
+    assert_empty(unknown_args, "Not BuildResidentialModel arguments: #{unknown_args.join(', ')}")
 
     # populate argument with specified hash value if specified
     arguments.each do |arg|

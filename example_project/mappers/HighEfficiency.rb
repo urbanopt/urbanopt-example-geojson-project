@@ -10,6 +10,7 @@ require 'openstudio/ee_measures'
 require 'openstudio/calibration'
 
 require_relative 'Baseline'
+require_relative 'residential/util'
 
 require 'json'
 
@@ -32,22 +33,15 @@ module URBANopt
             end
           end
 
-          args[:wall_assembly_r] = Float(args[:wall_assembly_r]) * 1.2 # 20% increase
-          # the following are no longer required in HPXML v1.5.0
-          # if this isn't set, set to 90% (0.9), else reduce to 90% of set value
-          args[:misc_plug_loads_television_usage_multiplier] = args[:misc_plug_loads_television_usage_multiplier].nil? ? 0.9 : Float(args[:misc_plug_loads_television_usage_multiplier]) * 0.9 # 10% reduction
-          args[:misc_plug_loads_other_usage_multiplier] = args[:misc_plug_loads_other_usage_multiplier].nil? ? 0.9 : Float(args[:misc_plug_loads_other_usage_multiplier]) * 0.9 # 10% reduction
-          args[:lighting_interior_usage_multiplier] = args[:lighting_interior_usage_multiplier].nil? ? 0.9 : Float(args[:lighting_interior_usage_multiplier]) * 0.9 # 10% reduction
-          args[:lighting_exterior_usage_multiplier] = args[:lighting_exterior_usage_multiplier].nil? ? 0.9 : Float(args[:lighting_exterior_usage_multiplier]) * 0.9 # 10% reduction
-          args[:lighting_garage_usage_multiplier] = args[:lighting_garage_usage_multiplier].nil? ? 0.9 : Float(args[:lighting_garage_usage_multiplier]) * 0.9 # 10% reduction
-          args[:clothes_washer_usage_multiplier] = args[:clothes_washer_usage_multiplier].nil? ? 0.9 : Float(args[:clothes_washer_usage_multiplier]) * 0.9 # 10% reduction
-          args[:clothes_dryer_usage_multiplier] = args[:clothes_dryer_usage_multiplier].nil? ? 0.9 : Float(args[:clothes_dryer_usage_multiplier]) * 0.9 # 10% reduction
-          args[:dishwasher_usage_multiplier] = args[:dishwasher_usage_multiplier].nil? ? 0.9 : Float(args[:dishwasher_usage_multiplier]) * 0.9 # 10% reduction
-          args[:refrigerator_usage_multiplier] = args[:refrigerator_usage_multiplier].nil? ? 0.9 : Float(args[:refrigerator_usage_multiplier]) * 0.9 # 10% reduction
-          args[:cooking_range_oven_usage_multiplier] = args[:cooking_range_oven_usage_multiplier].nil? ? 0.9 : Float(args[:cooking_range_oven_usage_multiplier]) * 0.9 # 10% reduction
-          args[:water_fixtures_usage_multiplier] = args[:water_fixtures_usage_multiplier].nil? ? 0.9 : Float(args[:water_fixtures_usage_multiplier]) * 0.9 # 10% reduction
+          # On the ResStock samples path, ResStock's options override these arguments in BuildResidentialModel,
+          # and the HPXML directory path doesn't use them, so the upgrades apply only to the default and template paths.
+          if args.key?(:hpxml_dir) || args.key?(:resstock_building_id)
+            @@logger.info("Feature ID = #{feature.id}: the High Efficiency residential upgrades don't apply to features " \
+                          'that use an HPXML directory or ResStock samples; the feature runs as in the baseline.')
+            return osw
+          end
 
-          args.each do |arg_name, arg_val|
+          residential_high_efficiency(args, feature.id).each do |arg_name, arg_val|
             OpenStudio::Extension.set_measure_argument(osw, 'BuildResidentialModel', arg_name, arg_val)
           end
         elsif commercial_building_types.include? building_type
@@ -62,6 +56,15 @@ module URBANopt
         end
 
         return osw
+      end
+
+      # Returns the BuildResidentialModel arguments the High Efficiency scenario changes: the wall and the usage
+      # categories the scenario covered before the move to option-based BuildResidentialHPXML (see
+      # RESIDENTIAL_HIGH_EFFICIENCY in residential/util.rb for how each upgrade is picked)
+      def residential_high_efficiency(args, feature_id)
+        RESIDENTIAL_HIGH_EFFICIENCY.keys.to_h do |arg_name|
+          [arg_name, residential_high_efficiency_option(arg_name, args[arg_name].to_s, feature_id, @@logger)]
+        end
       end
     end
   end

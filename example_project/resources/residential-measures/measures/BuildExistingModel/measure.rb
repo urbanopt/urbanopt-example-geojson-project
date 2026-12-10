@@ -1,12 +1,10 @@
 # frozen_string_literal: true
 
-# see the URL below for information on how to write OpenStudio measures
-# http://nrel.github.io/OpenStudio-user-documentation/reference/measure_writing_guide/
-
 require 'openstudio'
 require 'pathname'
 require_relative '../../resources/buildstock'
 require_relative '../../resources/hpxml-measures/HPXMLtoOpenStudio/resources/meta_measure'
+
 # start the measure
 class BuildExistingModel < OpenStudio::Measure::ModelMeasure
   # human readable name
@@ -110,6 +108,11 @@ class BuildExistingModel < OpenStudio::Measure::ModelMeasure
     arg.setDescription('Relative paths of electricity emissions factor schedule files with hourly values. Paths are relative to the resources folder. If multiple scenarios, use a comma-separated list. File names must contain GEA region names.')
     args << arg
 
+    arg = OpenStudio::Measure::OSArgument.makeStringArgument('emissions_electricity_values', false)
+    arg.setDisplayName('Emissions: Electricity Values')
+    arg.setDescription('Electricity emissions factors values, specified as an annual factor. If multiple scenarios, use a comma-separated list.')
+    args << arg
+
     arg = OpenStudio::Measure::OSArgument.makeStringArgument('emissions_natural_gas_values', false)
     arg.setDisplayName('Emissions: Natural Gas Values')
     arg.setDescription('Natural gas emissions factors values, specified as an annual factor. If multiple scenarios, use a comma-separated list.')
@@ -132,7 +135,7 @@ class BuildExistingModel < OpenStudio::Measure::ModelMeasure
 
     arg = OpenStudio::Measure::OSArgument.makeStringArgument('utility_bill_scenario_names', false)
     arg.setDisplayName('Utility Bills: Scenario Names')
-    arg.setDescription('Names of utility bill scenarios. If multiple scenarios, use a comma-separated list. If multiple scenarios, use a comma-separated list.')
+    arg.setDescription('Names of utility bill scenarios. If multiple scenarios, use a comma-separated list.')
     args << arg
 
     arg = OpenStudio::Measure::OSArgument.makeStringArgument('utility_bill_simple_filepaths', false)
@@ -328,6 +331,7 @@ class BuildExistingModel < OpenStudio::Measure::ModelMeasure
       options_measure_args, _errors = get_measure_args_from_option_names(lookup_csv_data, [option_name], parameter_name, lookup_file, runner)
       options_measure_args[option_name].each do |measure_subdir, args_hash|
         update_args_hash(measures, measure_subdir, args_hash)
+        update_args_hash(measures, 'ResStockArgumentsPostHPXML', args_hash) if measure_subdir == 'ResStockArguments'
       end
     end
 
@@ -341,44 +345,40 @@ class BuildExistingModel < OpenStudio::Measure::ModelMeasure
 
     # Optional whole SFA/MF building simulation
     whole_sfa_or_mf_building_sim = false
-    geometry_building_num_units = 1
-    if whole_sfa_or_mf_building_sim
-      resstock_arguments_runner.result.stepValues.each do |step_value|
-        if step_value.name == 'geometry_building_num_units'
-          geometry_building_num_units = Integer(get_value_from_workflow_step_value(step_value))
-        end
-      end
+    n_units = measures['ResStockArguments'][0]['geometry_building_num_units']
+    if n_units.nil? # SFD
+      whole_sfa_or_mf_building_sim = false
+      n_units = 1
+    else
+      n_units = Integer(n_units)
     end
 
     num_units_modeled = 1
-    max_num_units_modeled = 5
     unit_multipliers = []
-    if whole_sfa_or_mf_building_sim && geometry_building_num_units > 1
-      num_units_modeled = [geometry_building_num_units, max_num_units_modeled].min
-      unit_multipliers = split_into(geometry_building_num_units, num_units_modeled)
+    if whole_sfa_or_mf_building_sim
+      max_num_units_modeled = 5
+      num_units_modeled = [n_units, max_num_units_modeled].min
+      unit_multipliers = split_into(n_units, num_units_modeled)
     end
 
     # Set arguments for the BuildResidentialHPXML measure
     hpxml_path = File.expand_path('../existing.xml')
     measures['BuildResidentialHPXML'] = [{ 'hpxml_path' => hpxml_path }]
-    measures['BuildResidentialHPXML'][0]['apply_defaults'] = true # for apply_hvac_sizing since ApplyUpgrade sets HVAC capacities
-    measures['BuildResidentialHPXML'][0]['apply_validation'] = true
 
-    set_header(runner, measures, args, whole_sfa_or_mf_building_sim, bldg_data, resources_dir)
+    if set_header(runner, measures, args, whole_sfa_or_mf_building_sim, bldg_data, resources_dir) == false
+      return false
+    end
+
     set_building_header(measures)
-    set_battery(measures, whole_sfa_or_mf_building_sim, num_units_modeled)
+    set_battery(measures, whole_sfa_or_mf_building_sim)
 
     new_runner = OpenStudio::Measure::OSRunner.new(OpenStudio::WorkflowJSON.new)
     (1..num_units_modeled).each do |unit_number|
-      if unit_number > 1
-        measures['BuildResidentialHPXML'][0]['existing_hpxml_path'] = hpxml_path
+      if not unit_multipliers.empty?
+        unit_multiplier = unit_multipliers[unit_number - 1]
       end
 
-      set_resstock_arguments(measures, runner, resstock_arguments_runner)
-      if not unit_multipliers.empty?
-        unit_multiplier = unit_multipliers[unit_number]
-      end
-      set_building_construction(measures, unit_multiplier)
+      set_resstock_arguments(measures, resstock_arguments_runner)
       set_dehumidifier(measures, unit_multiplier)
 
       # Specify measures to run
@@ -409,6 +409,7 @@ class BuildExistingModel < OpenStudio::Measure::ModelMeasure
     measures['ResStockArgumentsPostHPXML'] = [{}] if !measures.keys.include?('ResStockArgumentsPostHPXML')
     measures['ResStockArgumentsPostHPXML'][0]['hpxml_path'] = hpxml_path
     measures['ResStockArgumentsPostHPXML'][0]['building_id'] = args[:building_id]
+    measures['ResStockArgumentsPostHPXML'][0]['unit_multipliers'] = unit_multipliers.join(', ')
     measures_hash = { 'ResStockArgumentsPostHPXML' => measures['ResStockArgumentsPostHPXML'] }
     if not apply_measures(measures_dir, measures_hash, new_runner, model, true, 'OpenStudio::Measure::ModelMeasure', nil)
       register_logs(runner, new_runner)
@@ -435,37 +436,31 @@ class BuildExistingModel < OpenStudio::Measure::ModelMeasure
       end
     end
 
-    # Report additional characteristics
-    if File.exist?(hpxml_path)
-      hpxml = HPXML.new(hpxml_path: hpxml_path)
-    else
+    if not File.exist?(hpxml_path)
       runner.registerWarning("BuildExistingModel measure could not find '#{hpxml_path}'.")
       return true
     end
 
-    hpxml_bldg = hpxml.buildings[0]
+    # Report values from ResStockArgumentsPostHPXML
+    ['weather_file_city',
+     'weather_file_latitude',
+     'weather_file_longitude',
+     'unit_height_above_grade',
+     'air_leakage_to_outside_ach_50',
+     'cooling_unavailable_period',
+     'heating_unavailable_period',
+     'electric_panel_service_max_current_rating',
+     'electric_panel_service_max_current_rating_bin'].each do |key_lookup|
+      new_runner.result.stepValues.each do |step_value|
+        next if step_value.name != key_lookup
 
-    # height above grade
-    unit_height_above_grade = hpxml_bldg.building_construction.unit_height_above_grade
-    register_value(runner, 'unit_height_above_grade', unit_height_above_grade)
-
-    # infiltration
-    air_infiltration_measurement = hpxml_bldg.air_infiltration_measurements[0]
-    a_ext = 1.0
-    a_ext = air_infiltration_measurement.a_ext if !air_infiltration_measurement.a_ext.nil?
-    register_value(runner, 'air_leakage_to_outside_ach_50', air_infiltration_measurement.air_leakage * a_ext)
-
-    # weather file
-    epw_path = Location.get_epw_path(hpxml_bldg, hpxml_path)
-    epw_file = OpenStudio::EpwFile.new(epw_path)
-    register_value(runner, 'weather_file_city', epw_file.city)
-    register_value(runner, 'weather_file_latitude', epw_file.latitude)
-    register_value(runner, 'weather_file_longitude', epw_file.longitude)
+        register_value(runner, key_lookup, get_value_from_workflow_step_value(step_value))
+      end
+    end
 
     # sample weight
     if bldg_data.keys.include?('sample_weight')
-      sample_weight = bldg_data['sample_weight']
-      register_value(runner, 'sample_weight', sample_weight.to_s)
+      register_value(runner, 'sample_weight', bldg_data['sample_weight'].to_s)
     end
 
     register_logs(runner, resstock_arguments_runner)
@@ -478,12 +473,8 @@ class BuildExistingModel < OpenStudio::Measure::ModelMeasure
     # Whole SFA/MF Building Simulation?
     measures['BuildResidentialHPXML'][0]['whole_sfa_or_mf_building_sim'] = whole_sfa_or_mf_building_sim
 
-    # Software Info
-    measures['BuildResidentialHPXML'][0]['software_info_program_used'] = 'ResStock'
-    measures['BuildResidentialHPXML'][0]['software_info_program_version'] = Version::ResStock_Version
-
     # Simulation Control
-    measures['BuildResidentialHPXML'][0]['simulation_control_timestep'] = args[:simulation_control_timestep] if !args[:simulation_control_timestep].nil?
+    measures['BuildResidentialHPXML'][0]['simulation_control_timestep'] = args[:simulation_control_timestep].to_s if !args[:simulation_control_timestep].nil?
     if !args[:simulation_control_run_period_begin_month].nil? && !args[:simulation_control_run_period_begin_day_of_month].nil? && !args[:simulation_control_run_period_end_month].nil? && !args[:simulation_control_run_period_end_day_of_month].nil?
       begin_month = "#{Date::ABBR_MONTHNAMES[args[:simulation_control_run_period_begin_month]]}"
       begin_day = args[:simulation_control_run_period_begin_day_of_month]
@@ -491,328 +482,168 @@ class BuildExistingModel < OpenStudio::Measure::ModelMeasure
       end_day = args[:simulation_control_run_period_end_day_of_month]
       measures['BuildResidentialHPXML'][0]['simulation_control_run_period'] = "#{begin_month} #{begin_day} - #{end_month} #{end_day}"
     end
-    measures['BuildResidentialHPXML'][0]['simulation_control_run_period_calendar_year'] = args[:simulation_control_run_period_calendar_year] if args[:simulation_control_run_period_calendar_year]
+    measures['ResStockArgumentsPostHPXML'][0]['simulation_control_run_period_calendar_year'] = args[:simulation_control_run_period_calendar_year]
 
     # Emissions
     if not args[:emissions_scenario_names].nil?
-      if !bldg_data.keys.include?('Generation And Emissions Assessment Region')
-        runner.registerError('Emissions scenario(s) were specified, but could not find the Generation and Emissions Assessment (GEA) region.')
-        return false
-      end
+      scenarios = args[:emissions_scenario_names].split(',')
+      emissions_electricity_folders = args[:emissions_electricity_folders].to_s.split(',', -1)
+      emissions_electricity_values = args[:emissions_electricity_values].to_s.split(',', -1)
+      emissions_electricity_filepaths = Array.new(scenarios.size)
+      scenarios.each_index do |index|
+        has_folder = !emissions_electricity_folders[index].to_s.strip.empty?
+        has_value = !emissions_electricity_values[index].to_s.strip.empty?
+        if has_folder == has_value
+          runner.registerError("Emissions scenario '#{scenarios[index].strip}' must specify exactly one of emissions_electricity_folders or emissions_electricity_values.")
+          return false
+        end
+        if has_value
+          begin
+            electricity_value = Float(emissions_electricity_values[index])
+          rescue ArgumentError, TypeError
+            electricity_value = nil
+          end
+          if electricity_value.nil? || !electricity_value.finite?
+            runner.registerError("Emissions scenario '#{scenarios[index].strip}' has invalid emissions_electricity_values: '#{emissions_electricity_values[index]}'. Expected a finite number.")
+            return false
+          end
+          next
+        end
 
-      emissions_electricity_filepaths = []
-      scenarios = args[:emissions_electricity_folders].split(',')
-      scenarios.each do |scenario|
-        scenario = File.join(resources_dir, scenario)
+        if !bldg_data.keys.include?('Generation And Emissions Assessment Region')
+          runner.registerError('Emissions scenario(s) were specified, but could not find the Generation and Emissions Assessment (GEA) region.')
+          return false
+        end
+
+        scenario = File.join(resources_dir, emissions_electricity_folders[index].to_s.strip)
         if !File.exist?(scenario)
           runner.registerError("Emissions scenario electricity folder '#{scenario}' does not exist.")
           return false
         end
 
         Dir["#{scenario}/*.csv"].each do |filepath|
-          emissions_electricity_filepaths << filepath if filepath.include?(bldg_data['Generation And Emissions Assessment Region'])
+          emissions_electricity_filepaths[index] = filepath if filepath.include?(bldg_data['Generation And Emissions Assessment Region'])
         end
       end
 
-      if emissions_electricity_filepaths.size != scenarios.size
-        runner.registerWarning('Not calculating emissions because an electricity filepath for at least one emissions scenario could not be located.')
-      else
-        emissions_scenario_names = args[:emissions_scenario_names]
-        measures['BuildResidentialHPXML'][0]['emissions_scenario_names'] = emissions_scenario_names
+      retained_indices = scenarios.each_index.select do |index|
+        if emissions_electricity_values[index].to_s.strip.empty? && emissions_electricity_filepaths[index].nil?
+          runner.registerWarning("Not calculating emissions for scenario '#{scenarios[index].strip}' because an electricity filepath could not be located.")
+          false
+        else
+          true
+        end
+      end
 
-        emissions_types = args[:emissions_types]
-        measures['BuildResidentialHPXML'][0]['emissions_types'] = emissions_types
+      if !retained_indices.empty?
+        args = args.dup
+        [:emissions_scenario_names, :emissions_types, :emissions_electricity_values,
+         :emissions_natural_gas_values, :emissions_propane_values,
+         :emissions_fuel_oil_values, :emissions_wood_values].each do |argument|
+          next if args[argument].nil?
 
-        emissions_electricity_units = ([HPXML::EmissionsScenario::UnitsKgPerMWh] * scenarios.size).join(',')
-        measures['BuildResidentialHPXML'][0]['emissions_electricity_units'] = emissions_electricity_units
-        register_value(runner, 'emissions_electricity_units', emissions_electricity_units)
+          values = args[argument].split(',', -1)
+          args[argument] = retained_indices.map { |index| values[index] }.join(',')
+        end
+        emissions_electricity_filepaths = retained_indices.map { |index| emissions_electricity_filepaths[index] }.join(',')
+        emissions_electricity_units = ([HPXML::EmissionsScenario::UnitsKgPerMWh] * retained_indices.size).join(',')
+        emissions_fossil_fuel_units = ([HPXML::EmissionsScenario::UnitsLbPerMBtu] * retained_indices.size).join(',')
 
-        emissions_electricity_filepaths = emissions_electricity_filepaths.join(',')
-        measures['BuildResidentialHPXML'][0]['emissions_electricity_values_or_filepaths'] = emissions_electricity_filepaths
-        register_value(runner, 'emissions_electricity_values_or_filepaths', emissions_electricity_filepaths)
+        measures['ResStockArgumentsPostHPXML'][0]['emissions_scenario_names'] = args[:emissions_scenario_names]
+        measures['ResStockArgumentsPostHPXML'][0]['emissions_types'] = args[:emissions_types]
+        measures['ResStockArgumentsPostHPXML'][0]['emissions_electricity_units'] = emissions_electricity_units
+        measures['ResStockArgumentsPostHPXML'][0]['emissions_electricity_filepaths'] = emissions_electricity_filepaths
+        measures['ResStockArgumentsPostHPXML'][0]['emissions_electricity_values'] = args[:emissions_electricity_values]
+        measures['ResStockArgumentsPostHPXML'][0]['emissions_fossil_fuel_units'] = emissions_fossil_fuel_units
+        measures['ResStockArgumentsPostHPXML'][0]['emissions_natural_gas_values'] = args[:emissions_natural_gas_values]
+        measures['ResStockArgumentsPostHPXML'][0]['emissions_propane_values'] = args[:emissions_propane_values]
+        measures['ResStockArgumentsPostHPXML'][0]['emissions_fuel_oil_values'] = args[:emissions_fuel_oil_values]
+        measures['ResStockArgumentsPostHPXML'][0]['emissions_wood_values'] = args[:emissions_wood_values]
 
-        emissions_fossil_fuel_units = ([HPXML::EmissionsScenario::UnitsLbPerMBtu] * scenarios.size).join(',')
-        measures['BuildResidentialHPXML'][0]['emissions_fossil_fuel_units'] = emissions_fossil_fuel_units
-        register_value(runner, 'emissions_fossil_fuel_units', emissions_fossil_fuel_units)
+        measures['ResStockArgumentsPostHPXML'][0].each do |argument, value|
+          next unless argument.start_with?('emissions_')
+          next if value.nil?
 
-        emissions_natural_gas_values = args[:emissions_natural_gas_values]
-        measures['BuildResidentialHPXML'][0]['emissions_natural_gas_values'] = emissions_natural_gas_values
-
-        emissions_propane_values = args[:emissions_propane_values]
-        measures['BuildResidentialHPXML'][0]['emissions_propane_values'] = emissions_propane_values
-
-        emissions_fuel_oil_values = args[:emissions_fuel_oil_values]
-        measures['BuildResidentialHPXML'][0]['emissions_fuel_oil_values'] = emissions_fuel_oil_values
-
-        emissions_wood_values = args[:emissions_wood_values]
-        measures['BuildResidentialHPXML'][0]['emissions_wood_values'] = emissions_wood_values
+          register_value(runner, argument, value)
+        end
       end
     end
 
     # Utility Bills
     if not args[:utility_bill_scenario_names].nil?
 
-      utility_bill_scenario_names = args[:utility_bill_scenario_names].split(',').map(&:strip)
+      num_scenarios = args[:utility_bill_scenario_names].count(',') + 1
+      utility_bill = {
+        'electricity_filepaths' => [nil] * num_scenarios,
+        'electricity_fixed_charges' => args[:utility_bill_electricity_fixed_charges].split(',').map(&:strip),
+        'electricity_marginal_rates' => args[:utility_bill_electricity_marginal_rates].split(',').map(&:strip),
+        'natural_gas_fixed_charges' => args[:utility_bill_natural_gas_fixed_charges].split(',').map(&:strip),
+        'natural_gas_marginal_rates' => args[:utility_bill_natural_gas_marginal_rates].split(',').map(&:strip),
+        'propane_fixed_charges' => args[:utility_bill_propane_fixed_charges].split(',').map(&:strip),
+        'propane_marginal_rates' => args[:utility_bill_propane_marginal_rates].split(',').map(&:strip),
+        'fuel_oil_fixed_charges' => args[:utility_bill_fuel_oil_fixed_charges].split(',').map(&:strip),
+        'fuel_oil_marginal_rates' => args[:utility_bill_fuel_oil_marginal_rates].split(',').map(&:strip),
+        'wood_fixed_charges' => args[:utility_bill_wood_fixed_charges].split(',').map(&:strip),
+        'wood_marginal_rates' => args[:utility_bill_wood_marginal_rates].split(',').map(&:strip),
+        'pv_compensation_types' => args[:utility_bill_pv_compensation_types].split(',').map(&:strip),
+        'pv_net_metering_annual_excess_sellback_rate_types' => args[:utility_bill_pv_net_metering_annual_excess_sellback_rate_types].split(',').map(&:strip),
+        'pv_net_metering_annual_excess_sellback_rates' => args[:utility_bill_pv_net_metering_annual_excess_sellback_rates].split(',').map(&:strip),
+        'pv_feed_in_tariff_rates' => args[:utility_bill_pv_feed_in_tariff_rates].split(',').map(&:strip),
+        'pv_monthly_grid_connection_fee_units' => args[:utility_bill_pv_monthly_grid_connection_fee_units].split(',').map(&:strip),
+        'pv_monthly_grid_connection_fees' => args[:utility_bill_pv_monthly_grid_connection_fees].split(',').map(&:strip),
+      }
+      for i in 0..(num_scenarios - 1)
+        simple_filepath = args[:utility_bill_simple_filepaths].split(',').map(&:strip)[i] rescue nil
+        detailed_filepath = args[:utility_bill_detailed_filepaths].split(',').map(&:strip)[i] rescue nil
 
-      utility_bill_simple_filepaths = args[:utility_bill_simple_filepaths].split(',').map(&:strip)
-      if utility_bill_simple_filepaths.empty?
-        utility_bill_simple_filepaths = [nil] * utility_bill_scenario_names.size
-      end
+        next unless (!simple_filepath.nil? && !simple_filepath.empty?) || (!detailed_filepath.nil? && !detailed_filepath.empty?)
 
-      utility_bill_detailed_filepaths = args[:utility_bill_detailed_filepaths].split(',').map(&:strip)
-      if utility_bill_detailed_filepaths.empty?
-        utility_bill_detailed_filepaths = [nil] * utility_bill_scenario_names.size
-      end
-
-      utility_bill_electricity_fixed_charges = args[:utility_bill_electricity_fixed_charges].split(',').map(&:strip)
-      if utility_bill_electricity_fixed_charges.empty?
-        utility_bill_electricity_fixed_charges = [nil] * utility_bill_scenario_names.size
-      end
-
-      utility_bill_electricity_marginal_rates = args[:utility_bill_electricity_marginal_rates].split(',').map(&:strip)
-      if utility_bill_electricity_marginal_rates.empty?
-        utility_bill_electricity_marginal_rates = [nil] * utility_bill_scenario_names.size
-      end
-
-      utility_bill_natural_gas_fixed_charges = args[:utility_bill_natural_gas_fixed_charges].split(',').map(&:strip)
-      if utility_bill_natural_gas_fixed_charges.empty?
-        utility_bill_natural_gas_fixed_charges = [nil] * utility_bill_scenario_names.size
-      end
-
-      utility_bill_natural_gas_marginal_rates = args[:utility_bill_natural_gas_marginal_rates].split(',').map(&:strip)
-      if utility_bill_natural_gas_marginal_rates.empty?
-        utility_bill_natural_gas_marginal_rates = [nil] * utility_bill_scenario_names.size
-      end
-
-      utility_bill_propane_fixed_charges = args[:utility_bill_propane_fixed_charges].split(',').map(&:strip)
-      if utility_bill_propane_fixed_charges.empty?
-        utility_bill_propane_fixed_charges = [nil] * utility_bill_scenario_names.size
-      end
-
-      utility_bill_propane_marginal_rates = args[:utility_bill_propane_marginal_rates].split(',').map(&:strip)
-      if utility_bill_propane_marginal_rates.empty?
-        utility_bill_propane_marginal_rates = [nil] * utility_bill_scenario_names.size
-      end
-
-      utility_bill_fuel_oil_fixed_charges = args[:utility_bill_fuel_oil_fixed_charges].split(',').map(&:strip)
-      if utility_bill_fuel_oil_fixed_charges.empty?
-        utility_bill_fuel_oil_fixed_charges = [nil] * utility_bill_scenario_names.size
-      end
-
-      utility_bill_fuel_oil_marginal_rates = args[:utility_bill_fuel_oil_marginal_rates].split(',').map(&:strip)
-      if utility_bill_fuel_oil_marginal_rates.empty?
-        utility_bill_fuel_oil_marginal_rates = [nil] * utility_bill_scenario_names.size
-      end
-
-      utility_bill_wood_fixed_charges = args[:utility_bill_wood_fixed_charges].split(',').map(&:strip)
-      if utility_bill_wood_fixed_charges.empty?
-        utility_bill_wood_fixed_charges = [nil] * utility_bill_scenario_names.size
-      end
-
-      utility_bill_wood_marginal_rates = args[:utility_bill_wood_marginal_rates].split(',').map(&:strip)
-      if utility_bill_wood_marginal_rates.empty?
-        utility_bill_wood_marginal_rates = [nil] * utility_bill_scenario_names.size
-      end
-
-      utility_bill_pv_compensation_types = args[:utility_bill_pv_compensation_types].split(',').map(&:strip)
-      if utility_bill_pv_compensation_types.empty?
-        utility_bill_pv_compensation_types = [nil] * utility_bill_scenario_names.size
-      end
-
-      utility_bill_pv_net_metering_annual_excess_sellback_rate_types = args[:utility_bill_pv_net_metering_annual_excess_sellback_rate_types].split(',').map(&:strip)
-      if utility_bill_pv_net_metering_annual_excess_sellback_rate_types.empty?
-        utility_bill_pv_net_metering_annual_excess_sellback_rate_types = [nil] * utility_bill_scenario_names.size
-      end
-
-      utility_bill_pv_net_metering_annual_excess_sellback_rates = args[:utility_bill_pv_net_metering_annual_excess_sellback_rates].split(',').map(&:strip)
-      if utility_bill_pv_net_metering_annual_excess_sellback_rates.empty?
-        utility_bill_pv_net_metering_annual_excess_sellback_rates = [nil] * utility_bill_scenario_names.size
-      end
-
-      utility_bill_pv_feed_in_tariff_rates = args[:utility_bill_pv_feed_in_tariff_rates].split(',').map(&:strip)
-      if utility_bill_pv_feed_in_tariff_rates.empty?
-        utility_bill_pv_feed_in_tariff_rates = [nil] * utility_bill_scenario_names.size
-      end
-
-      utility_bill_pv_monthly_grid_connection_fee_units = args[:utility_bill_pv_monthly_grid_connection_fee_units].split(',').map(&:strip)
-      if utility_bill_pv_monthly_grid_connection_fee_units.empty?
-        utility_bill_pv_monthly_grid_connection_fee_units = [nil] * utility_bill_scenario_names.size
-      end
-
-      utility_bill_pv_monthly_grid_connection_fees = args[:utility_bill_pv_monthly_grid_connection_fees].split(',').map(&:strip)
-      if utility_bill_pv_monthly_grid_connection_fees.empty?
-        utility_bill_pv_monthly_grid_connection_fees = [nil] * utility_bill_scenario_names.size
-      end
-
-      utility_bill_scenarios = utility_bill_scenario_names.zip(utility_bill_simple_filepaths,
-                                                               utility_bill_detailed_filepaths,
-                                                               utility_bill_electricity_fixed_charges,
-                                                               utility_bill_electricity_marginal_rates,
-                                                               utility_bill_natural_gas_fixed_charges,
-                                                               utility_bill_natural_gas_marginal_rates,
-                                                               utility_bill_propane_fixed_charges,
-                                                               utility_bill_propane_marginal_rates,
-                                                               utility_bill_fuel_oil_fixed_charges,
-                                                               utility_bill_fuel_oil_marginal_rates,
-                                                               utility_bill_wood_fixed_charges,
-                                                               utility_bill_wood_marginal_rates,
-                                                               utility_bill_pv_compensation_types,
-                                                               utility_bill_pv_net_metering_annual_excess_sellback_rate_types,
-                                                               utility_bill_pv_net_metering_annual_excess_sellback_rates,
-                                                               utility_bill_pv_feed_in_tariff_rates,
-                                                               utility_bill_pv_monthly_grid_connection_fee_units,
-                                                               utility_bill_pv_monthly_grid_connection_fees)
-
-      utility_bill_electricity_filepaths = []
-      utility_bill_electricity_fixed_charges = []
-      utility_bill_electricity_marginal_rates = []
-      utility_bill_natural_gas_fixed_charges = []
-      utility_bill_natural_gas_marginal_rates = []
-      utility_bill_propane_fixed_charges = []
-      utility_bill_propane_marginal_rates = []
-      utility_bill_fuel_oil_fixed_charges = []
-      utility_bill_fuel_oil_marginal_rates = []
-      utility_bill_wood_fixed_charges = []
-      utility_bill_wood_marginal_rates = []
-      utility_bill_pv_compensation_types = []
-      utility_bill_pv_net_metering_annual_excess_sellback_rate_types = []
-      utility_bill_pv_net_metering_annual_excess_sellback_rates = []
-      utility_bill_pv_feed_in_tariff_rates = []
-      utility_bill_pv_monthly_grid_connection_fee_units = []
-      utility_bill_pv_monthly_grid_connection_fees = []
-      utility_bill_scenarios.each do |utility_bill_scenario|
-        _name, simple_filepath, detailed_filepath, elec_fixed_charge, elec_marginal_rate, natural_gas_fixed_charge, natural_gas_marginal_rate, propane_fixed_charge, propane_marginal_rate, fuel_oil_fixed_charge, fuel_oil_marginal_rate, wood_fixed_charge, wood_marginal_rate, pv_compensation_type, pv_net_metering_annual_excess_sellback_rate_type, pv_net_metering_annual_excess_sellback_rate, pv_feed_in_tariff_rate, pv_monthly_grid_connection_fee_units, pv_monthly_grid_connection_fee = utility_bill_scenario
-
-        if (!simple_filepath.nil? && !simple_filepath.empty?) || (!detailed_filepath.nil? && !detailed_filepath.empty?)
-
-          if !simple_filepath.nil? && !simple_filepath.empty?
-            simple_filepath = File.join(resources_dir, simple_filepath)
-            utility_rate = get_utility_rate(runner, simple_filepath, bldg_data)
-
-          elsif !detailed_filepath.nil? && !detailed_filepath.empty?
-            detailed_filepath = File.join(resources_dir, detailed_filepath)
-            utility_rate = get_utility_rate(runner, detailed_filepath, bldg_data)
-            utility_rate['elec_filepath'] = File.join(File.dirname(detailed_filepath), utility_rate['elec_filepath']) if !utility_rate['elec_filepath'].nil?
-
-          end
-
-          utility_bill_electricity_filepaths << utility_rate['elec_filepath']
-          utility_bill_electricity_fixed_charges << utility_rate['elec_fixed_charge']
-          utility_bill_electricity_marginal_rates << utility_rate['elec_marginal_rate']
-          utility_bill_natural_gas_fixed_charges << utility_rate['natural_gas_fixed_charge']
-          utility_bill_natural_gas_marginal_rates << utility_rate['natural_gas_marginal_rate']
-          utility_bill_propane_fixed_charges << utility_rate['propane_fixed_charge']
-          utility_bill_propane_marginal_rates << utility_rate['propane_marginal_rate']
-          utility_bill_fuel_oil_fixed_charges << utility_rate['fuel_oil_fixed_charge']
-          utility_bill_fuel_oil_marginal_rates << utility_rate['fuel_oil_marginal_rate']
-          utility_bill_wood_fixed_charges << utility_rate['wood_fixed_charge']
-          utility_bill_wood_marginal_rates << utility_rate['wood_marginal_rate']
-          utility_bill_pv_compensation_types << utility_rate['pv_compensation_type']
-          utility_bill_pv_net_metering_annual_excess_sellback_rate_types << utility_rate['pv_net_metering_annual_excess_sellback_rate_type']
-          utility_bill_pv_net_metering_annual_excess_sellback_rates << utility_rate['pv_net_metering_annual_excess_sellback_rate']
-          utility_bill_pv_feed_in_tariff_rates << utility_rate['pv_feed_in_tariff_rate']
-          utility_bill_pv_monthly_grid_connection_fee_units << utility_rate['pv_monthly_grid_connection_fee_units']
-          utility_bill_pv_monthly_grid_connection_fees << utility_rate['pv_monthly_grid_connection_fee']
-        else # if simple or detailed filepath not assigned, use what's populated in the yml
-          utility_bill_electricity_filepaths << nil # support detailed tariff assignment only through the lookup file
-          utility_bill_electricity_fixed_charges << elec_fixed_charge
-          utility_bill_electricity_marginal_rates << elec_marginal_rate
-          utility_bill_natural_gas_fixed_charges << natural_gas_fixed_charge
-          utility_bill_natural_gas_marginal_rates << natural_gas_marginal_rate
-          utility_bill_propane_fixed_charges << propane_fixed_charge
-          utility_bill_propane_marginal_rates << propane_marginal_rate
-          utility_bill_fuel_oil_fixed_charges << fuel_oil_fixed_charge
-          utility_bill_fuel_oil_marginal_rates << fuel_oil_marginal_rate
-          utility_bill_wood_fixed_charges << wood_fixed_charge
-          utility_bill_wood_marginal_rates << wood_marginal_rate
-          utility_bill_pv_compensation_types << pv_compensation_type
-          utility_bill_pv_net_metering_annual_excess_sellback_rate_types << pv_net_metering_annual_excess_sellback_rate_type
-          utility_bill_pv_net_metering_annual_excess_sellback_rates << pv_net_metering_annual_excess_sellback_rate
-          utility_bill_pv_feed_in_tariff_rates << pv_feed_in_tariff_rate
-          utility_bill_pv_monthly_grid_connection_fee_units << pv_monthly_grid_connection_fee_units
-          utility_bill_pv_monthly_grid_connection_fees << pv_monthly_grid_connection_fee
+        if !simple_filepath.nil? && !simple_filepath.empty?
+          simple_filepath = File.join(resources_dir, simple_filepath)
+          utility_rate = get_utility_rate(runner, simple_filepath, bldg_data)
+        elsif !detailed_filepath.nil? && !detailed_filepath.empty?
+          detailed_filepath = File.join(resources_dir, detailed_filepath)
+          utility_rate = get_utility_rate(runner, detailed_filepath, bldg_data)
+          utility_rate['elec_filepath'] = File.join(File.dirname(detailed_filepath), utility_rate['elec_filepath']) if !utility_rate['elec_filepath'].nil?
         end
+
+        utility_bill['electricity_filepaths'][i] = utility_rate['elec_filepath']
+        utility_bill['electricity_fixed_charges'][i] = utility_rate['elec_fixed_charge']
+        utility_bill['electricity_marginal_rates'][i] = utility_rate['elec_marginal_rate']
+        utility_bill['natural_gas_fixed_charges'][i] = utility_rate['natural_gas_fixed_charge']
+        utility_bill['natural_gas_marginal_rates'][i] = utility_rate['natural_gas_marginal_rate']
+        utility_bill['propane_fixed_charges'][i] = utility_rate['propane_fixed_charge']
+        utility_bill['propane_marginal_rates'][i] = utility_rate['propane_marginal_rate']
+        utility_bill['fuel_oil_fixed_charges'][i] = utility_rate['fuel_oil_fixed_charge']
+        utility_bill['fuel_oil_marginal_rates'][i] = utility_rate['fuel_oil_marginal_rate']
+        utility_bill['wood_fixed_charges'][i] = utility_rate['wood_fixed_charge']
+        utility_bill['wood_marginal_rates'][i] = utility_rate['wood_marginal_rate']
+        utility_bill['pv_compensation_types'][i] = utility_rate['pv_compensation_type']
+        utility_bill['pv_net_metering_annual_excess_sellback_rate_types'][i] = utility_rate['pv_net_metering_annual_excess_sellback_rate_type']
+        utility_bill['pv_net_metering_annual_excess_sellback_rates'][i] = utility_rate['pv_net_metering_annual_excess_sellback_rate']
+        utility_bill['pv_feed_in_tariff_rates'][i] = utility_rate['pv_feed_in_tariff_rate']
+        utility_bill['pv_monthly_grid_connection_fee_units'][i] = utility_rate['pv_monthly_grid_connection_fee_units']
+        utility_bill['pv_monthly_grid_connection_fees'][i] = utility_rate['pv_monthly_grid_connection_fee']
       end
 
-      utility_bill_scenario_names = utility_bill_scenario_names.join(',')
-      measures['BuildResidentialHPXML'][0]['utility_bill_scenario_names'] = utility_bill_scenario_names
+      measures['ResStockArgumentsPostHPXML'][0]['utility_bill_scenario_names'] = args[:utility_bill_scenario_names]
 
-      utility_bill_electricity_filepaths = utility_bill_electricity_filepaths.join(',')
-      measures['BuildResidentialHPXML'][0]['utility_bill_electricity_filepaths'] = utility_bill_electricity_filepaths
-      register_value(runner, 'utility_bill_electricity_filepaths', utility_bill_electricity_filepaths)
-
-      utility_bill_electricity_fixed_charges = utility_bill_electricity_fixed_charges.join(',')
-      measures['BuildResidentialHPXML'][0]['utility_bill_electricity_fixed_charges'] = utility_bill_electricity_fixed_charges
-      register_value(runner, 'utility_bill_electricity_fixed_charges', utility_bill_electricity_fixed_charges)
-
-      utility_bill_electricity_marginal_rates = utility_bill_electricity_marginal_rates.join(',')
-      measures['BuildResidentialHPXML'][0]['utility_bill_electricity_marginal_rates'] = utility_bill_electricity_marginal_rates
-      register_value(runner, 'utility_bill_electricity_marginal_rates', utility_bill_electricity_marginal_rates)
-
-      utility_bill_natural_gas_fixed_charges = utility_bill_natural_gas_fixed_charges.join(',')
-      measures['BuildResidentialHPXML'][0]['utility_bill_natural_gas_fixed_charges'] = utility_bill_natural_gas_fixed_charges
-      register_value(runner, 'utility_bill_natural_gas_fixed_charges', utility_bill_natural_gas_fixed_charges)
-
-      utility_bill_natural_gas_marginal_rates = utility_bill_natural_gas_marginal_rates.join(',')
-      measures['BuildResidentialHPXML'][0]['utility_bill_natural_gas_marginal_rates'] = utility_bill_natural_gas_marginal_rates
-      register_value(runner, 'utility_bill_natural_gas_marginal_rates', utility_bill_natural_gas_marginal_rates)
-
-      utility_bill_propane_fixed_charges = utility_bill_propane_fixed_charges.join(',')
-      measures['BuildResidentialHPXML'][0]['utility_bill_propane_fixed_charges'] = utility_bill_propane_fixed_charges
-      register_value(runner, 'utility_bill_propane_fixed_charges', utility_bill_propane_fixed_charges)
-
-      utility_bill_propane_marginal_rates = utility_bill_propane_marginal_rates.join(',')
-      measures['BuildResidentialHPXML'][0]['utility_bill_propane_marginal_rates'] = utility_bill_propane_marginal_rates
-      register_value(runner, 'utility_bill_propane_marginal_rates', utility_bill_propane_marginal_rates)
-
-      utility_bill_fuel_oil_fixed_charges = utility_bill_fuel_oil_fixed_charges.join(',')
-      measures['BuildResidentialHPXML'][0]['utility_bill_fuel_oil_fixed_charges'] = utility_bill_fuel_oil_fixed_charges
-      register_value(runner, 'utility_bill_fuel_oil_fixed_charges', utility_bill_fuel_oil_fixed_charges)
-
-      utility_bill_fuel_oil_marginal_rates = utility_bill_fuel_oil_marginal_rates.join(',')
-      measures['BuildResidentialHPXML'][0]['utility_bill_fuel_oil_marginal_rates'] = utility_bill_fuel_oil_marginal_rates
-      register_value(runner, 'utility_bill_fuel_oil_marginal_rates', utility_bill_fuel_oil_marginal_rates)
-
-      utility_bill_wood_fixed_charges = utility_bill_wood_fixed_charges.join(',')
-      measures['BuildResidentialHPXML'][0]['utility_bill_wood_fixed_charges'] = utility_bill_wood_fixed_charges
-      register_value(runner, 'utility_bill_wood_fixed_charges', utility_bill_wood_fixed_charges)
-
-      utility_bill_wood_marginal_rates = utility_bill_wood_marginal_rates.join(',')
-      measures['BuildResidentialHPXML'][0]['utility_bill_wood_marginal_rates'] = utility_bill_wood_marginal_rates
-      register_value(runner, 'utility_bill_wood_marginal_rates', utility_bill_wood_marginal_rates)
-
-      utility_bill_pv_compensation_types = utility_bill_pv_compensation_types.join(',')
-      measures['BuildResidentialHPXML'][0]['utility_bill_pv_compensation_types'] = utility_bill_pv_compensation_types
-      register_value(runner, 'utility_bill_pv_compensation_types', utility_bill_pv_compensation_types)
-
-      utility_bill_pv_net_metering_annual_excess_sellback_rate_types = utility_bill_pv_net_metering_annual_excess_sellback_rate_types.join(',')
-      measures['BuildResidentialHPXML'][0]['utility_bill_pv_net_metering_annual_excess_sellback_rate_types'] = utility_bill_pv_net_metering_annual_excess_sellback_rate_types
-      register_value(runner, 'utility_bill_pv_net_metering_annual_excess_sellback_rate_types', utility_bill_pv_net_metering_annual_excess_sellback_rate_types)
-
-      utility_bill_pv_net_metering_annual_excess_sellback_rates = utility_bill_pv_net_metering_annual_excess_sellback_rates.join(',')
-      measures['BuildResidentialHPXML'][0]['utility_bill_pv_net_metering_annual_excess_sellback_rates'] = utility_bill_pv_net_metering_annual_excess_sellback_rates
-      register_value(runner, 'utility_bill_pv_net_metering_annual_excess_sellback_rates', utility_bill_pv_net_metering_annual_excess_sellback_rates)
-
-      utility_bill_pv_feed_in_tariff_rates = utility_bill_pv_feed_in_tariff_rates.join(',')
-      measures['BuildResidentialHPXML'][0]['utility_bill_pv_feed_in_tariff_rates'] = utility_bill_pv_feed_in_tariff_rates
-      register_value(runner, 'utility_bill_pv_feed_in_tariff_rates', utility_bill_pv_feed_in_tariff_rates)
-
-      utility_bill_pv_monthly_grid_connection_fee_units = utility_bill_pv_monthly_grid_connection_fee_units.join(',')
-      measures['BuildResidentialHPXML'][0]['utility_bill_pv_monthly_grid_connection_fee_units'] = utility_bill_pv_monthly_grid_connection_fee_units
-      register_value(runner, 'utility_bill_pv_monthly_grid_connection_fee_units', utility_bill_pv_monthly_grid_connection_fee_units)
-
-      utility_bill_pv_monthly_grid_connection_fees = utility_bill_pv_monthly_grid_connection_fees.join(',')
-      measures['BuildResidentialHPXML'][0]['utility_bill_pv_monthly_grid_connection_fees'] = utility_bill_pv_monthly_grid_connection_fees
-      register_value(runner, 'utility_bill_pv_monthly_grid_connection_fees', utility_bill_pv_monthly_grid_connection_fees)
+      utility_bill.each do |arg, value_array|
+        full_arg = "utility_bill_#{arg}"
+        value_str = value_array.join(',')
+        measures['ResStockArgumentsPostHPXML'][0][full_arg] = value_str
+        register_value(runner, full_arg, value_str)
+      end
     end
   end
 
-  def set_resstock_arguments(measures, runner, child_runner)
+  def set_resstock_arguments(measures, child_runner)
     # Assign ResStockArgument's runner arguments to BuildResidentialHPXML
     child_runner.result.stepValues.each do |step_value|
+      next unless measures['BuildResidentialHPXML'][0][step_value.name].nil?
+
       value = get_value_from_workflow_step_value(step_value)
-      register_value(runner, step_value.name, value) if Constants::ArgumentsToRegister.include?(step_value.name)
-      next if value == '' || Constants::ArgumentsToExclude.include?(step_value.name)
+      next if value == ''
 
       measures['BuildResidentialHPXML'][0][step_value.name] = value
     end
@@ -836,16 +667,14 @@ class BuildExistingModel < OpenStudio::Measure::ModelMeasure
   end
 
   def set_dehumidifier(measures, unit_multiplier)
-    if not unit_multiplier.nil?
-      if unit_multiplier > 1
-        measures['BuildResidentialHPXML'][0]['dehumidifier_type'] = 'none' # limitation of OS-HPXML
-      end
+    if unit_multiplier.to_i > 1
+      measures['BuildResidentialHPXML'][0]['appliance_dehumidifier'] = 'None' # limitation of OS-HPXML
     end
   end
 
-  def set_battery(measures, whole_sfa_or_mf_building_sim, num_units_modeled)
-    if whole_sfa_or_mf_building_sim && num_units_modeled > 1
-      measures['BuildResidentialHPXML'][0]['battery_present'] = 'false' # limitation of OS-HPXML
+  def set_battery(measures, whole_sfa_or_mf_building_sim)
+    if whole_sfa_or_mf_building_sim
+      measures['BuildResidentialHPXML'][0]['battery'] = 'None' # limitation of OS-HPXML
     end
   end
 

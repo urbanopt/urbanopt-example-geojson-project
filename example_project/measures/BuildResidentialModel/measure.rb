@@ -78,6 +78,18 @@ class BuildResidentialModel < OpenStudio::Measure::ModelMeasure
     arg.setDescription('The number of floors above grade.')
     args << arg
 
+    arg = OpenStudio::Measure::OSArgument.makeIntegerArgument('geometry_building_num_units', false)
+    arg.setDisplayName('Geometry: Building Number of Units')
+    arg.setUnits('#')
+    arg.setDescription('The number of dwelling units in the building.')
+    args << arg
+
+    arg = OpenStudio::Measure::OSArgument.makeIntegerArgument('simulation_control_run_period_calendar_year', false)
+    arg.setDisplayName('Simulation Control: Run Period Calendar Year')
+    arg.setUnits('year')
+    arg.setDescription('The calendar year written to the HPXML file. If not provided, the OpenStudio-HPXML default is used.')
+    args << arg
+
     arg = OpenStudio::Measure::OSArgument.makeStringArgument('hpxml_dir', false)
     arg.setDisplayName('Folder Containing Custom HPXML File')
     arg.setDescription('The name of the folder containing a custom HPXML file, relative to the xml_building folder.')
@@ -219,6 +231,10 @@ class BuildResidentialModel < OpenStudio::Measure::ModelMeasure
         measures['ResStockArguments'][0].delete(arg_to_delete.to_s)
       end
 
+      # ResStockArgumentsPostHPXML takes the same arguments as ResStockArguments (as in ResStock's BuildExistingModel);
+      # it runs after the HPXML file is built
+      resstock_post_hpxml_args = measures['ResStockArguments'][0].dup
+
       # Apply the ResStockArguments measure
       resstock_arguments_runner = OpenStudio::Measure::OSRunner.new(OpenStudio::WorkflowJSON.new) # we want only ResStockArguments registered argument values
       if !apply_measures(measures_dir, { 'ResStockArguments' => measures['ResStockArguments'] }, resstock_arguments_runner, model, true, 'OpenStudio::Measure::ModelMeasure', nil)
@@ -282,11 +298,17 @@ class BuildResidentialModel < OpenStudio::Measure::ModelMeasure
     end
 
     hpxml_path = File.expand_path(args[:hpxml_path])
+
+    # BuildResidentialHPXML appends a Building to an HPXML file that already exists at hpxml_path
+    # (whole_sfa_or_mf_building_sim), so start from no file.
+    FileUtils.rm_f(hpxml_path)
+
     units.each_with_index do |unit, unit_num|
       measures = {}
       if !unit.key?('hpxml_path') # create a single new HPXML file describing all dwelling units of the feature
 
-        whole_sfa_or_mf_building_sim = true
+        # OS-HPXML requires this to be false for single-family detached homes
+        whole_sfa_or_mf_building_sim = (get_building_type(args[:geometry_unit_type]) != 'Single-Family Detached')
 
         # BuildResidentialHPXML
         measure_subdir = 'BuildResidentialHPXML'
@@ -296,30 +318,18 @@ class BuildResidentialModel < OpenStudio::Measure::ModelMeasure
         measure_args = args.clone.collect { |k, v| [k.to_s, v] }.to_h
         measure_args['hpxml_path'] = hpxml_path
         if unit_num > 0
-          measure_args['existing_hpxml_path'] = hpxml_path
-          measure_args['battery_present'] = 'false' # limitation of OS-HPXML
+          measure_args['battery'] = 'None' # limitation of OS-HPXML
         end
 
         # Set whole SFA/MF building simulation items
         measure_args['whole_sfa_or_mf_building_sim'] = whole_sfa_or_mf_building_sim
+        # apply_defaults is left false (as in ResStock): with it, the header gets defaulted values (e.g., a 60-minute
+        # timestep) that then conflict with the next dwelling unit's arguments. HPXMLtoOpenStudio applies the defaults
+        # when it builds the model, and writes them to in.xml.
 
-        measure_args['software_info_program_used'] = 'URBANopt'
-        begin
-          version_rb File.absolute_path(File.join(File.dirname(__FILE__), '../../../lib/uo_cli/version.rb'))
-          require version_rb
-          measure_args['software_info_program_version'] = URBANopt::CLI::VERSION
-        rescue StandardError
-          measure_args['software_info_program_version'] = '0.11.0' # FIXME: is there a way to get the version of urbanopt-example-geojson-project?
+        ['geometry_attached_walls', 'geometry_foundation_type', 'geometry_attic_type', 'geometry_unit_direction'].each do |unit_arg|
+          measure_args[unit_arg] = unit[unit_arg] if unit.key?(unit_arg)
         end
-        measure_args['apply_defaults'] = true
-
-        measure_args['geometry_unit_left_wall_is_adiabatic'] = unit['geometry_unit_left_wall_is_adiabatic'] if unit.key?('geometry_unit_left_wall_is_adiabatic')
-        measure_args['geometry_unit_right_wall_is_adiabatic'] = unit['geometry_unit_right_wall_is_adiabatic'] if unit.key?('geometry_unit_right_wall_is_adiabatic')
-        measure_args['geometry_unit_front_wall_is_adiabatic'] = unit['geometry_unit_front_wall_is_adiabatic'] if unit.key?('geometry_unit_front_wall_is_adiabatic')
-        measure_args['geometry_unit_back_wall_is_adiabatic'] = unit['geometry_unit_back_wall_is_adiabatic'] if unit.key?('geometry_unit_back_wall_is_adiabatic')
-        measure_args['geometry_foundation_type'] = unit['geometry_foundation_type'] if unit.key?('geometry_foundation_type')
-        measure_args['geometry_attic_type'] = unit['geometry_attic_type'] if unit.key?('geometry_attic_type')
-        measure_args['geometry_unit_orientation'] = unit['geometry_unit_orientation'] if unit.key?('geometry_unit_orientation')
 
         # Don't assign arguments from this measure to BuildResidentialHPXML
         measure = get_measure_instance(full_measure_path)
@@ -340,8 +350,17 @@ class BuildResidentialModel < OpenStudio::Measure::ModelMeasure
       end
     end # end units.each_with_index do |unit, unit_num|
 
-    # call BuildResidentialScheduleFile / HPXMLtoOpenStudio after HPXML file is created
-    measures = {}
+    # After the HPXML file is created:
+    # 1. URBANopt header items the option-based BuildResidentialHPXML no longer takes, and air leakage of attached units
+    #    as total leakage (only for HPXML files built here); the calendar year must be set before the stochastic
+    #    schedules are generated
+    # 2. BuildResidentialScheduleFile (stochastic schedules)
+    # 3. ResStockArgumentsPostHPXML (ResStock samples path only), then the URBANopt header items again
+    # 4. HPXMLtoOpenStudio
+    if !units.any? { |unit| unit.key?('hpxml_path') }
+      return false if !set_urbanopt_hpxml_header(runner, hpxml_path, args)
+      return false if !set_attached_unit_air_leakage_total(runner, hpxml_path)
+    end
 
     # BuildResidentialScheduleFile
     if args[:schedules_type] == 'stochastic' # if smooth, don't run the measure; schedules type stochastic currently hardcoded in Baseline.rb
@@ -356,7 +375,30 @@ class BuildResidentialModel < OpenStudio::Measure::ModelMeasure
       measure_args['building_id'] = 'ALL' # FIXME: schedules variation by building currently not supported; by unit currently hardcoded in Baseline.rb
       measure_args['output_csv_path'] = 'schedules.csv'
 
-      measures[measure_subdir] = [measure_args]
+      if !apply_measures(hpxml_measures_dir, { measure_subdir => [measure_args] }, runner, model, true, 'OpenStudio::Measure::ModelMeasure', nil)
+        return false
+      end
+    end
+
+    # ResStockArgumentsPostHPXML
+    if !resstock_post_hpxml_args.nil?
+      measure_subdir = 'ResStockArgumentsPostHPXML'
+      resstock_measures_dir = File.join(residential_measures_dir, 'measures')
+      check_file_exists(File.join(resstock_measures_dir, measure_subdir, 'measure.rb'), runner)
+
+      measure_args = resstock_post_hpxml_args
+      measure_args['hpxml_path'] = hpxml_path
+      measure_args['unit_multipliers'] = '' # URBANopt models every dwelling unit, so no unit multipliers
+      if args.key?(:simulation_control_run_period_calendar_year)
+        measure_args['simulation_control_run_period_calendar_year'] = args[:simulation_control_run_period_calendar_year]
+      end
+
+      if !apply_measures(resstock_measures_dir, { measure_subdir => [measure_args] }, runner, model, true, 'OpenStudio::Measure::ModelMeasure', nil)
+        return false
+      end
+
+      # ResStockArgumentsPostHPXML sets SoftwareProgramUsed to ResStock; set the URBANopt header items again
+      return false if !set_urbanopt_hpxml_header(runner, hpxml_path, args)
     end
 
     # HPXMLtoOpenStudio
@@ -369,9 +411,7 @@ class BuildResidentialModel < OpenStudio::Measure::ModelMeasure
     measure_args['output_dir'] = File.expand_path(args[:output_dir])
     measure_args['debug'] = true
 
-    measures[measure_subdir] = [measure_args]
-
-    if !apply_measures(hpxml_measures_dir, measures, runner, model, true, 'OpenStudio::Measure::ModelMeasure', nil)
+    if !apply_measures(hpxml_measures_dir, { measure_subdir => [measure_args] }, runner, model, true, 'OpenStudio::Measure::ModelMeasure', nil)
       return false
     end
 
@@ -379,21 +419,15 @@ class BuildResidentialModel < OpenStudio::Measure::ModelMeasure
     standards_number_of_above_ground_stories = Integer(args[:geometry_num_floors_above_grade])
     standards_number_of_stories = Integer(args[:geometry_num_floors_above_grade])
     number_of_conditioned_stories = Integer(args[:geometry_num_floors_above_grade])
-    if ['UnconditionedBasement', 'ConditionedBasement'].include?(args[:geometry_foundation_type])
+    # Foundation options such as 'Basement, Unconditioned' and 'Basement, Conditioned, Half Above-Grade'
+    if args[:geometry_foundation_type].to_s.start_with?('Basement, ')
       standards_number_of_stories += 1
-      if ['ConditionedBasement'].include?(args[:geometry_foundation_type])
+      if args[:geometry_foundation_type].to_s.start_with?('Basement, Conditioned')
         number_of_conditioned_stories += 1
       end
     end
 
-    case args[:geometry_unit_type]
-    when 'single-family detached'
-      building_type = 'Single-Family Detached'
-    when 'single-family attached'
-      building_type = 'Single-Family Attached'
-    when 'apartment unit'
-      building_type = 'Multifamily'
-    end
+    building_type = get_building_type(args[:geometry_unit_type])
 
     model.getSpaces.each do |space|
       space_type = OpenStudio::Model::SpaceType.new(model)
@@ -413,7 +447,7 @@ class BuildResidentialModel < OpenStudio::Measure::ModelMeasure
     model.getBuilding.setStandardsBuildingType('Residential')
     model.getBuilding.setStandardsNumberOfAboveGroundStories(standards_number_of_above_ground_stories)
     model.getBuilding.setStandardsNumberOfStories(standards_number_of_stories)
-    model.getBuilding.setNominalFloortoFloorHeight(Float(args[:geometry_average_ceiling_height]))
+    model.getBuilding.setNominalFloortoFloorHeight(get_ceiling_height_ft(args[:geometry_ceiling_height]))
     model.getBuilding.setStandardsNumberOfLivingUnits(standards_number_of_living_units)
     model.getBuilding.additionalProperties.setFeature('NumberOfConditionedStories', number_of_conditioned_stories)
 
@@ -425,10 +459,10 @@ class BuildResidentialModel < OpenStudio::Measure::ModelMeasure
     geometry_num_floors_above_grade = Integer(args[:geometry_num_floors_above_grade])
 
     units = []
-    case args[:geometry_unit_type]
-    when 'single-family detached'
+    case get_building_type(args[:geometry_unit_type])
+    when 'Single-Family Detached'
       units << {}
-    when 'single-family attached'
+    when 'Single-Family Attached'
 
       ###################################################
       #         #         #         #         #         #
@@ -442,18 +476,17 @@ class BuildResidentialModel < OpenStudio::Measure::ModelMeasure
         case unit_num
         when 1
           if geometry_building_num_units > 1
-            units << { 'geometry_unit_left_wall_is_adiabatic' => true } # right end unit, one adiabatic wall
+            units << { 'geometry_attached_walls' => get_attached_walls(left: true) } # right end unit, one adiabatic wall
           else
-            units << { 'geometry_unit_left_wall_is_adiabatic' => false } # only one unit, no adiabatic walls
+            units << { 'geometry_attached_walls' => get_attached_walls } # only one unit, no adiabatic walls
           end
         when geometry_building_num_units
-          units << { 'geometry_unit_right_wall_is_adiabatic' => true } # left end unit, one adiabatic wall
+          units << { 'geometry_attached_walls' => get_attached_walls(right: true) } # left end unit, one adiabatic wall
         else
-          units << { 'geometry_unit_left_wall_is_adiabatic' => true,
-                     'geometry_unit_right_wall_is_adiabatic' => true } # everything in between
+          units << { 'geometry_attached_walls' => get_attached_walls(left: true, right: true) } # everything in between
         end
       end
-    when 'apartment unit'
+    when 'Multifamily'
 
       #####################
       #         #         #
@@ -475,9 +508,9 @@ class BuildResidentialModel < OpenStudio::Measure::ModelMeasure
       floor = 1
       position = 1
       (1..geometry_building_num_units).to_a.each do |unit_num|
-        geometry_unit_orientation = 180.0
+        geometry_unit_direction = 'South'
         if position.even?
-          geometry_unit_orientation = 0.0
+          geometry_unit_direction = 'North'
         end
 
         geometry_unit_left_wall_is_adiabatic = true
@@ -513,12 +546,12 @@ class BuildResidentialModel < OpenStudio::Measure::ModelMeasure
         if geometry_num_floors_above_grade > 1
           case floor
           when 1
-            geometry_attic_type = 'BelowApartment'
+            geometry_attic_type = 'Below Apartment'
           when geometry_num_floors_above_grade
-            geometry_foundation_type = 'AboveApartment'
+            geometry_foundation_type = 'Above Apartment'
           else
-            geometry_foundation_type = 'AboveApartment'
-            geometry_attic_type = 'BelowApartment'
+            geometry_foundation_type = 'Above Apartment'
+            geometry_attic_type = 'Below Apartment'
           end
         end
 
@@ -528,40 +561,114 @@ class BuildResidentialModel < OpenStudio::Measure::ModelMeasure
         end
         position += 1
 
-        units << { 'geometry_unit_left_wall_is_adiabatic' => geometry_unit_left_wall_is_adiabatic,
-                   'geometry_unit_right_wall_is_adiabatic' => geometry_unit_right_wall_is_adiabatic,
-                   'geometry_unit_front_wall_is_adiabatic' => geometry_unit_front_wall_is_adiabatic,
-                   'geometry_unit_back_wall_is_adiabatic' => geometry_unit_back_wall_is_adiabatic,
+        units << { 'geometry_attached_walls' => get_attached_walls(front: geometry_unit_front_wall_is_adiabatic,
+                                                                   back: geometry_unit_back_wall_is_adiabatic,
+                                                                   left: geometry_unit_left_wall_is_adiabatic,
+                                                                   right: geometry_unit_right_wall_is_adiabatic),
                    'geometry_foundation_type' => geometry_foundation_type,
                    'geometry_attic_type' => geometry_attic_type,
-                   'geometry_unit_orientation' => geometry_unit_orientation }
+                   'geometry_unit_direction' => geometry_unit_direction }
       end
     end
     return units
   end
 
+  # Map a geometry_unit_type option (e.g., 'Single-Family Detached, 2 Stories', 'Apartment Unit, 1 Story')
+  # to the URBANopt residential building type.
+  def get_building_type(geometry_unit_type)
+    return 'Single-Family Detached' if geometry_unit_type.to_s.start_with?('Single-Family Detached')
+    return 'Single-Family Attached' if geometry_unit_type.to_s.start_with?('Single-Family Attached')
+    return 'Multifamily' if geometry_unit_type.to_s.start_with?('Apartment Unit')
+
+    return
+  end
+
+  # Map the adiabatic (attached) walls of a unit to a geometry_attached_walls option,
+  # e.g., 'None', '1 Side: Left', '2 Sides: Left, Right', '3 Sides: Back, Left, Right'.
+  def get_attached_walls(front: false, back: false, left: false, right: false)
+    sides = { 'Front' => front, 'Back' => back, 'Left' => left, 'Right' => right }.select { |_side, attached| attached }.keys
+    return 'None' if sides.empty?
+
+    return "#{sides.size} #{sides.size == 1 ? 'Side' : 'Sides'}: #{sides.join(', ')}"
+  end
+
+  # Parse a geometry_ceiling_height option (e.g., '8.0 ft') to feet.
+  def get_ceiling_height_ft(geometry_ceiling_height)
+    return Float(geometry_ceiling_height.to_s[/\d+(\.\d+)?/])
+  end
+
+  # Write the items the option-based BuildResidentialHPXML no longer takes as arguments
+  # into the header of the HPXML file built by this measure.
+  def set_urbanopt_hpxml_header(runner, hpxml_path, args)
+    hpxml = HPXML.new(hpxml_path: hpxml_path)
+    if !hpxml.errors.empty?
+      hpxml.errors.each { |error| runner.registerError(error) }
+      return false
+    end
+
+    hpxml.header.software_program_used = 'URBANopt'
+    hpxml.header.software_program_version = get_urbanopt_version
+    if args.key?(:simulation_control_run_period_calendar_year)
+      hpxml.header.sim_calendar_year = Integer(args[:simulation_control_run_period_calendar_year])
+    end
+
+    XMLHelper.write_file(hpxml.to_doc, hpxml_path)
+    return true
+  end
+
+  # For single-family attached and apartment units, BuildResidentialHPXML writes a fixed air leakage (e.g., an IECC
+  # template's ACH50) as 'unit exterior only'. Treat it as the unit's total leakage, which HPXMLtoOpenStudio scales by
+  # the unit's exterior share of its boundary area: the IECC limits come from a whole-unit test, the measure before the
+  # option-based BuildResidentialHPXML took 'unit total' (air_leakage_type), and ResStockArgumentsPostHPXML does the same.
+  # A qualitative leakiness description (e.g., 'Average') already defaults to 'unit total'.
+  def set_attached_unit_air_leakage_total(runner, hpxml_path)
+    hpxml = HPXML.new(hpxml_path: hpxml_path)
+    if !hpxml.errors.empty?
+      hpxml.errors.each { |error| runner.registerError(error) }
+      return false
+    end
+
+    hpxml.buildings.each do |hpxml_bldg|
+      next unless [HPXML::ResidentialTypeSFA, HPXML::ResidentialTypeApartment].include?(hpxml_bldg.building_construction.residential_facility_type)
+
+      hpxml_bldg.air_infiltration_measurements.each do |measurement|
+        next unless measurement.infiltration_type == HPXML::InfiltrationTypeUnitExterior
+
+        measurement.infiltration_type = HPXML::InfiltrationTypeUnitTotal
+      end
+    end
+
+    XMLHelper.write_file(hpxml.to_doc, hpxml_path)
+    return true
+  end
+
+  def get_urbanopt_version
+    version_rb = File.absolute_path(File.join(File.dirname(__FILE__), '../../../lib/uo_cli/version.rb'))
+    begin
+      require version_rb
+      return URBANopt::CLI::VERSION
+    rescue StandardError, LoadError
+      return '0.11.0' # FIXME: is there a way to get the version of urbanopt-example-geojson-project?
+    end
+  end
+
   def skip_step_value(step_value, args)
     # Avoid overwriting the following arguments with values from the lookup -- they are either:
-    # - geometry related arguments that won't conflict with other lookup options (e.g., geometry_unit_cfa)
-    # - weather related arguments that area already specified in the GeoJSON file (e.g., weather_station_epw_filepath)
+    # - geometry related arguments that won't conflict with other lookup options (e.g., geometry_unit_conditioned_floor_area)
+    # - weather related arguments that are already specified in the GeoJSON file (e.g., location_epw_path)
 
     # Geometry Floor Area
-    return true if step_value.name == 'geometry_unit_cfa'
+    return true if step_value.name == 'geometry_unit_conditioned_floor_area'
 
     # County
-    return true if step_value.name == 'simulation_control_daylight_saving_enabled'
-    return true if step_value.name == 'weather_station_epw_filepath'
-    return true if step_value.name == 'site_zip_code'
-    return true if step_value.name == 'site_time_zone_utc_offset'
-
-    # State
-    return true if step_value.name == 'site_state_code'
+    return true if step_value.name == 'location_epw_path'
+    return true if step_value.name == 'location_zip_code'
 
     # ASHRAE IECC Climate Zone 2004
     return true if step_value.name == 'site_iecc_zone'
 
     # Vintage
-    return true if step_value.name == 'year_built' && args.key?(:year_built)
+    return true if step_value.name == 'building_year_built' && args.key?(:building_year_built)
 
     return false
   end

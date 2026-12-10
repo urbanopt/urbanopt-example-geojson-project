@@ -303,25 +303,25 @@ def map_to_resstock_system_type(system_type, heating_system_fuel_type)
   if system_type.include?('no cooling')
     hvac_cooling_efficiencys << 'None'
   elsif system_type.include?('central air conditioner')
-    hvac_cooling_efficiencys << 'AC, SEER 8'
-    hvac_cooling_efficiencys << 'AC, SEER 10'
-    hvac_cooling_efficiencys << 'AC, SEER 13'
-    hvac_cooling_efficiencys << 'AC, SEER 15'
+    hvac_cooling_efficiencys << 'AC, SEER2 7.6'
+    hvac_cooling_efficiencys << 'AC, SEER2 9.5'
+    hvac_cooling_efficiencys << 'AC, SEER2 12.4'
+    hvac_cooling_efficiencys << 'AC, SEER2 14.3'
   elsif system_type.include?('room air conditioner')
-    hvac_cooling_efficiencys << 'Room AC, EER 8.5'
-    hvac_cooling_efficiencys << 'Room AC, EER 9.8'
-    hvac_cooling_efficiencys << 'Room AC, EER 10.7'
-    hvac_cooling_efficiencys << 'Room AC, EER 12.0'
+    hvac_cooling_efficiencys << 'Room AC, CEER 8.4'
+    hvac_cooling_efficiencys << 'Room AC, CEER 9.7'
+    hvac_cooling_efficiencys << 'Room AC, CEER 10.6'
+    hvac_cooling_efficiencys << 'Room AC, CEER 11.9'
   elsif system_type.include?('evaporative cooler')
     # no-op
   end
   if system_type.include?('air-to-air')
-    hvac_heating_efficiencys << 'ASHP, SEER 10, 6.2 HSPF'
-    hvac_heating_efficiencys << 'ASHP, SEER 13, 7.7 HSPF'
-    hvac_heating_efficiencys << 'ASHP, SEER 15, 8.5 HSPF'
+    hvac_heating_efficiencys << 'ASHP, SEER2 9.5, 5.8 HSPF2'
+    hvac_heating_efficiencys << 'ASHP, SEER2 12.4, 6.6 HSPF2'
+    hvac_heating_efficiencys << 'ASHP, SEER2 14.3, 7.4 HSPF2'
     hvac_cooling_efficiencys << 'Ducted Heat Pump'
   elsif system_type.include?('mini-split')
-    hvac_heating_efficiencys << 'MSHP, SEER 14.5, 8.2 HSPF'
+    hvac_heating_efficiencys << 'MSHP, SEER2 13.7, 7.4 HSPF2'
     hvac_cooling_efficiencys << 'Non-Ducted Heat Pump'
   elsif system_type.include?('ground-to-air')
     # no-op
