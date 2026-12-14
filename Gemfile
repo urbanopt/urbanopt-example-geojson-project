@@ -6,8 +6,10 @@ gem 'rspec', '~> 3.9' #, require: false, group: :test
 gem 'rubocop', '~> 1.50', require: false, group: :test
 gem 'simplecov', '~> 0.22.0', require: false, group: :test
 gem 'simplecov-lcov', '~> 0.8.0', require: false, group: :test
-# can we comment this out?
-# gem 'oga' # Required to be unversioned to match OpenStudio so residential will work :(
+# The OS-HPXML measures require oga. The OpenStudio CLI bundles it, but the residential measure tests
+# run under plain ruby (bundle exec rake residential:measure_tests), so it must be in this bundle.
+# Keep the version in step with the oga the OpenStudio CLI bundles (3.2 in OpenStudio 3.11).
+gem 'oga', '3.2', require: false, group: :test
 
 # Local gems are useful when developing and integrating the various dependencies.
 # To favor the use of local gems, set the following environment variable:

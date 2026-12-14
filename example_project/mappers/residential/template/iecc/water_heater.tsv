@@ -1,12 +1,12 @@
-Dependency=Template Month	Dependency=Template Year	Dependency=water_heater_fuel_type	water_heater_efficiency	water_heater_tank_volume	water_fixtures_usage_multiplier	Source
-			ratio	gal		
-Sep	2020	electricity	0.93	40	1	"National ERI Target Procedure ENERGY STAR Certified Homes, Version 3.1 (Rev. 10)"
-Sep	2020	natural gas	0.61	40	1	"National ERI Target Procedure ENERGY STAR Certified Homes, Version 3.1 (Rev. 10)"
-Sep	2020	fuel oil	0.53	40	1	"National ERI Target Procedure ENERGY STAR Certified Homes, Version 3.1 (Rev. 10)"
-Sep	2020	propane	0.53	40	1	Engineering judgment
-Sep	2020	wood	0.53	40	1	Engineering judgment
-Apr	2022	electricity	0.93	40	0.75	Less Efficient Appliance
-Apr	2022	natural gas	0.61	40	0.75	Less Efficient Appliance
-Apr	2022	fuel oil	0.53	40	0.75	Less Efficient Appliance
-Apr	2022	propane	0.53	40	0.75	Less Efficient Appliance
-Apr	2022	wood	0.53	40	0.75	Less Efficient Appliance
+Dependency=Template Month	Dependency=Template Year	Dependency=Fuel	dhw_water_heater	dhw_fixtures	Source
+					
+Sep	2020	electricity	Electricity, Tank, UEF 0.92	Standard, 100% Usage	National ERI Target Procedure ENERGY STAR Certified Homes, Version 3.1 (Rev. 10)
+Sep	2020	natural gas	Natural Gas, Tank, UEF 0.60	Standard, 100% Usage	National ERI Target Procedure ENERGY STAR Certified Homes, Version 3.1 (Rev. 10). Closest options: EF 0.61 (UEF 0.594) -> Natural Gas, Tank, UEF 0.60
+Sep	2020	fuel oil	Fuel Oil, Tank, UEF 0.61	Standard, 100% Usage	National ERI Target Procedure ENERGY STAR Certified Homes, Version 3.1 (Rev. 10). Closest options: EF 0.53 (UEF 0.506) -> Fuel Oil, Tank, UEF 0.61
+Sep	2020	propane	Propane, Tank, UEF 0.57	Standard, 100% Usage	Engineering judgment. Closest options: EF 0.53 (UEF 0.506) -> Propane, Tank, UEF 0.57
+Sep	2020	wood	Wood, Tank, UEF 0.60	Standard, 100% Usage	Engineering judgment. Closest options: EF 0.53 (UEF 0.506) -> Wood, Tank, UEF 0.60
+Apr	2022	electricity	Electricity, Tank, UEF 0.92	Standard, 75% Usage	Less Efficient Appliance
+Apr	2022	natural gas	Natural Gas, Tank, UEF 0.60	Standard, 75% Usage	Less Efficient Appliance. Closest options: EF 0.61 (UEF 0.594) -> Natural Gas, Tank, UEF 0.60
+Apr	2022	fuel oil	Fuel Oil, Tank, UEF 0.61	Standard, 75% Usage	Less Efficient Appliance. Closest options: EF 0.53 (UEF 0.506) -> Fuel Oil, Tank, UEF 0.61
+Apr	2022	propane	Propane, Tank, UEF 0.57	Standard, 75% Usage	Less Efficient Appliance. Closest options: EF 0.53 (UEF 0.506) -> Propane, Tank, UEF 0.57
+Apr	2022	wood	Wood, Tank, UEF 0.60	Standard, 75% Usage	Less Efficient Appliance. Closest options: EF 0.53 (UEF 0.506) -> Wood, Tank, UEF 0.60

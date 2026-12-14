@@ -9,7 +9,6 @@ module Constants
 
   # Object types
   ObjectTypeAirSourceHeatPump = 'air source heat pump'
-  ObjectTypeBEVDischargeProgram = 'bev discharge program'
   ObjectTypeBattery = 'battery'
   ObjectTypeBatteryLossesAdjustment = 'battery losses adjustment'
   ObjectTypeBoiler = 'boiler'
@@ -37,7 +36,6 @@ module Constants
   ObjectTypeGeneralWaterUseSensible = 'general water use sensible'
   ObjectTypeGenerator = 'generator'
   ObjectTypeGroundSourceHeatPump = 'ground source heat pump'
-  ObjectTypeGSHPSharedPump = 'gshp shared loop pump'
   ObjectTypeHotWaterRecircPump = 'dhw recirc pump'
   ObjectTypeHPDefrostSupplHeat = 'heat pump defrost suppl heat'
   ObjectTypeHPDefrostHeatLoad = 'heat pump defrost heat load'
@@ -85,6 +83,8 @@ module Constants
   ObjectTypeUnitHeater = 'unit heater'
   ObjectTypeUnmetHoursProgram = 'unmet hours program'
   ObjectTypeVehicle = 'vehicle'
+  ObjectTypeVehicleDischargeScheduleSensor = 'vehicle discharge schedule sensor'
+  ObjectTypeVehicleUnmetHoursProgram = 'vehicle unmet hours program'
   ObjectTypeWaterHeater = 'water heater'
   ObjectTypeWaterHeaterSetpoint = 'water heater setpoint'
   ObjectTypeWaterHeaterAdjustment = 'water heater energy adjustment'

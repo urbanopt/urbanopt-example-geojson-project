@@ -765,13 +765,27 @@ namespace :residential do
   desc 'Update residential resources'
   task :update_resources do
     prefix = 'example_project/resources/residential-measures'
-    repository = 'https://github.com/NREL/resstock.git'
-    branch_or_tag = 'v3.4.0-331b7ab' # update this when pulling in updated ResStock
+    repository = 'https://github.com/NatLabRockies/resstock.git'
+    # Update this when pulling in updated ResStock. A branch name, a tag or a full 40-character commit SHA
+    # (abbreviated SHAs can't be fetched). Prefer a tag or SHA: a branch gives whatever its tip is at run time.
+    # 69044d3 is the head of ResStock PR 1530 (latest-os-hpxml) used for the OpenStudio 3.11 migration;
+    # re-pin to a release tag once that PR merges.
+    ref = '69044d3aecdb619327d61941965722cca07aad3d'
 
+    # A shallow clone cannot take a commit SHA through --branch, so init and fetch the single ref instead.
     FileUtils.rm_rf(prefix)
-    system("git clone --depth 1 --branch #{branch_or_tag} #{repository} #{prefix}")
+    FileUtils.mkdir_p(prefix)
+    Dir.chdir(prefix) do
+      ['git init -q',
+       "git remote add origin #{repository}",
+       "git fetch -q --depth 1 origin #{ref}",
+       'git checkout -q FETCH_HEAD'].each do |cmd|
+        system(cmd) || raise("residential:update_resources failed running: #{cmd}")
+      end
+    end
 
     folders_to_remove = [
+      '.claude',
       '.git',
       '.github',
       '.gitignore',
@@ -789,6 +803,12 @@ namespace :residential do
 
     folders_to_remove.each do |f|
       FileUtils.rm_rf(File.join(prefix, f))
+    end
+
+    # On Windows, rm_rf silently skips files whose full path exceeds 260 characters.
+    leftover = folders_to_remove.select { |f| File.exist?(File.join(prefix, f)) }
+    unless leftover.empty?
+      warn "residential:update_resources could not fully remove: #{leftover.join(', ')} (long paths on Windows?). Delete them by hand before committing."
     end
   end
 

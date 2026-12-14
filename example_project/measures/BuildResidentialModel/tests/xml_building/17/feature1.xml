@@ -1,22 +1,24 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<HPXML xmlns='http://hpxmlonline.com/2023/09' schemaVersion='4.0'>
+<HPXML xmlns='http://hpxmlonline.com/2025/12' schemaVersion='5.0'>
   <XMLTransactionHeaderInformation>
     <XMLType>HPXML</XMLType>
     <XMLGeneratedBy>BuildResidentialHPXML</XMLGeneratedBy>
-    <CreatedDateAndTime>2023-11-30T15:05:03-07:00</CreatedDateAndTime>
+    <CreatedDateAndTime>2026-12-08T09:33:43-07:00</CreatedDateAndTime>
     <Transaction>create</Transaction>
   </XMLTransactionHeaderInformation>
   <SoftwareInfo>
-    <SoftwareProgramUsed>uo-example-project</SoftwareProgramUsed>
+    <SoftwareProgramUsed>URBANopt</SoftwareProgramUsed>
+    <SoftwareProgramVersion>0.11.0</SoftwareProgramVersion>
     <extension>
+      <WholeSFAorMFBuildingSimulation>true</WholeSFAorMFBuildingSimulation>
       <SimulationControl>
-        <Timestep>60</Timestep>
-        <BeginMonth>1</BeginMonth>
-        <BeginDayOfMonth>1</BeginDayOfMonth>
-        <EndMonth>12</EndMonth>
-        <EndDayOfMonth>31</EndDayOfMonth>
         <CalendarYear>2017</CalendarYear>
       </SimulationControl>
+      <UtilityBillScenarios>
+        <UtilityBillScenario>
+          <Name>Default</Name>
+        </UtilityBillScenario>
+      </UtilityBillScenarios>
     </extension>
   </SoftwareInfo>
   <Building>
@@ -32,6 +34,7 @@
           <AzimuthOfFrontOfHome>180</AzimuthOfFrontOfHome>
         </Site>
         <BuildingConstruction>
+          <YearBuilt>2000</YearBuilt>
           <ResidentialFacilityType>single-family attached</ResidentialFacilityType>
           <NumberofConditionedFloors>2.0</NumberofConditionedFloors>
           <NumberofConditionedFloorsAboveGrade>2.0</NumberofConditionedFloorsAboveGrade>
@@ -40,7 +43,7 @@
           <ConditionedFloorArea>4580.0</ConditionedFloorArea>
           <ConditionedBuildingVolume>36640.0</ConditionedBuildingVolume>
         </BuildingConstruction>
-      <extension>
+        <extension>
           <SchedulesFilePath>schedules.csv</SchedulesFilePath>
         </extension>
       </BuildingSummary>
@@ -49,7 +52,7 @@
           <SystemIdentifier id='WeatherStation'/>
           <Name>USA_NY_Buffalo-Greater.Buffalo.Intl.AP.725280_TMY3</Name>
           <extension>
-            <EPWFilePath>../../../weather/USA_NY_Buffalo-Greater.Buffalo.Intl.AP.725280_TMY3.epw</EPWFilePath>
+            <EPWFilePath>../../../../../weather/USA_NY_Buffalo-Greater.Buffalo.Intl.AP.725280_TMY3.epw</EPWFilePath>
           </extension>
         </WeatherStation>
       </ClimateandRiskZones>
@@ -57,13 +60,12 @@
         <AirInfiltration>
           <AirInfiltrationMeasurement>
             <SystemIdentifier id='AirInfiltrationMeasurement1'/>
-            <TypeOfInfiltrationLeakage>unit exterior only</TypeOfInfiltrationLeakage>
+            <TypeOfInfiltrationLeakage>unit total</TypeOfInfiltrationLeakage>
             <HousePressure>50.0</HousePressure>
             <BuildingAirLeakage>
               <UnitofMeasure>ACH</UnitofMeasure>
               <AirLeakage>3.0</AirLeakage>
             </BuildingAirLeakage>
-            <InfiltrationVolume>36640.0</InfiltrationVolume>
           </AirInfiltrationMeasurement>
         </AirInfiltration>
         <Attics>
@@ -96,8 +98,9 @@
             <InteriorAdjacentTo>attic - vented</InteriorAdjacentTo>
             <Area>1280.1</Area>
             <Azimuth>0</Azimuth>
+            <RoofType>asphalt or fiberglass shingles</RoofType>
+            <RoofColor>medium</RoofColor>
             <Pitch>6.0</Pitch>
-            <RadiantBarrier>false</RadiantBarrier>
             <Insulation>
               <SystemIdentifier id='Roof1Insulation'/>
               <AssemblyEffectiveRValue>2.3</AssemblyEffectiveRValue>
@@ -108,8 +111,9 @@
             <InteriorAdjacentTo>attic - vented</InteriorAdjacentTo>
             <Area>1280.1</Area>
             <Azimuth>180</Azimuth>
+            <RoofType>asphalt or fiberglass shingles</RoofType>
+            <RoofColor>medium</RoofColor>
             <Pitch>6.0</Pitch>
-            <RadiantBarrier>false</RadiantBarrier>
             <Insulation>
               <SystemIdentifier id='Roof2Insulation'/>
               <AssemblyEffectiveRValue>2.3</AssemblyEffectiveRValue>
@@ -126,9 +130,11 @@
             </WallType>
             <Area>1082.8</Area>
             <Azimuth>0</Azimuth>
+            <Siding>wood siding</Siding>
+            <Color>medium</Color>
             <Insulation>
               <SystemIdentifier id='Wall1Insulation'/>
-              <AssemblyEffectiveRValue>16.66666667</AssemblyEffectiveRValue>
+              <AssemblyEffectiveRValue>16.67</AssemblyEffectiveRValue>
             </Insulation>
           </Wall>
           <Wall>
@@ -140,9 +146,11 @@
             </WallType>
             <Area>541.4</Area>
             <Azimuth>90</Azimuth>
+            <Siding>wood siding</Siding>
+            <Color>medium</Color>
             <Insulation>
               <SystemIdentifier id='Wall2Insulation'/>
-              <AssemblyEffectiveRValue>16.66666667</AssemblyEffectiveRValue>
+              <AssemblyEffectiveRValue>16.67</AssemblyEffectiveRValue>
             </Insulation>
           </Wall>
           <Wall>
@@ -154,9 +162,11 @@
             </WallType>
             <Area>1082.8</Area>
             <Azimuth>180</Azimuth>
+            <Siding>wood siding</Siding>
+            <Color>medium</Color>
             <Insulation>
               <SystemIdentifier id='Wall3Insulation'/>
-              <AssemblyEffectiveRValue>16.66666667</AssemblyEffectiveRValue>
+              <AssemblyEffectiveRValue>16.67</AssemblyEffectiveRValue>
             </Insulation>
           </Wall>
           <Wall>
@@ -197,6 +207,8 @@
             </WallType>
             <Area>143.1</Area>
             <Azimuth>90</Azimuth>
+            <Siding>wood siding</Siding>
+            <Color>medium</Color>
             <Insulation>
               <SystemIdentifier id='Wall6Insulation'/>
               <AssemblyEffectiveRValue>4.0</AssemblyEffectiveRValue>
@@ -215,7 +227,7 @@
             <Area>2290.0</Area>
             <Insulation>
               <SystemIdentifier id='Floor1Insulation'/>
-              <AssemblyEffectiveRValue>38.46153846</AssemblyEffectiveRValue>
+              <AssemblyEffectiveRValue>38.46</AssemblyEffectiveRValue>
             </Insulation>
           </Floor>
         </Floors>
@@ -239,85 +251,119 @@
                 <InsulationWidth>0.0</InsulationWidth>
               </Layer>
             </UnderSlabInsulation>
+            <extension>
+              <CarpetFraction>0.8</CarpetFraction>
+              <CarpetRValue>2.0</CarpetRValue>
+            </extension>
           </Slab>
         </Slabs>
         <Windows>
           <Window>
             <SystemIdentifier id='Window1'/>
-            <Area>97.5</Area>
+            <Area>81.2</Area>
             <Azimuth>0</Azimuth>
-            <UFactor>0.32</UFactor>
-            <SHGC>0.4</SHGC>
+            <UFactor>0.3</UFactor>
+            <SHGC>0.38</SHGC>
+            <InteriorShading>
+              <SystemIdentifier id='Window1InteriorShading'/>
+              <Type>light curtains</Type>
+            </InteriorShading>
             <Overhangs>
               <Depth>2.0</Depth>
               <DistanceToTopOfWindow>9.0</DistanceToTopOfWindow>
-              <DistanceToBottomOfWindow>12.8</DistanceToBottomOfWindow>
+              <DistanceToBottomOfWindow>12.9</DistanceToBottomOfWindow>
             </Overhangs>
+            <FractionOperable>0.67</FractionOperable>
             <AttachedToWall idref='Wall1'/>
           </Window>
           <Window>
             <SystemIdentifier id='Window2'/>
-            <Area>97.5</Area>
+            <Area>81.2</Area>
             <Azimuth>0</Azimuth>
-            <UFactor>0.32</UFactor>
-            <SHGC>0.4</SHGC>
+            <UFactor>0.3</UFactor>
+            <SHGC>0.38</SHGC>
+            <InteriorShading>
+              <SystemIdentifier id='Window2InteriorShading'/>
+              <Type>light curtains</Type>
+            </InteriorShading>
             <Overhangs>
               <Depth>2.0</Depth>
               <DistanceToTopOfWindow>1.0</DistanceToTopOfWindow>
-              <DistanceToBottomOfWindow>4.8</DistanceToBottomOfWindow>
+              <DistanceToBottomOfWindow>4.9</DistanceToBottomOfWindow>
             </Overhangs>
+            <FractionOperable>0.67</FractionOperable>
             <AttachedToWall idref='Wall1'/>
           </Window>
           <Window>
             <SystemIdentifier id='Window3'/>
-            <Area>48.7</Area>
+            <Area>40.6</Area>
             <Azimuth>90</Azimuth>
-            <UFactor>0.32</UFactor>
-            <SHGC>0.4</SHGC>
+            <UFactor>0.3</UFactor>
+            <SHGC>0.38</SHGC>
+            <InteriorShading>
+              <SystemIdentifier id='Window3InteriorShading'/>
+              <Type>light curtains</Type>
+            </InteriorShading>
             <Overhangs>
               <Depth>2.0</Depth>
               <DistanceToTopOfWindow>9.0</DistanceToTopOfWindow>
-              <DistanceToBottomOfWindow>12.6</DistanceToBottomOfWindow>
+              <DistanceToBottomOfWindow>12.7</DistanceToBottomOfWindow>
             </Overhangs>
+            <FractionOperable>0.67</FractionOperable>
             <AttachedToWall idref='Wall2'/>
           </Window>
           <Window>
             <SystemIdentifier id='Window4'/>
-            <Area>48.7</Area>
+            <Area>40.6</Area>
             <Azimuth>90</Azimuth>
-            <UFactor>0.32</UFactor>
-            <SHGC>0.4</SHGC>
+            <UFactor>0.3</UFactor>
+            <SHGC>0.38</SHGC>
+            <InteriorShading>
+              <SystemIdentifier id='Window4InteriorShading'/>
+              <Type>light curtains</Type>
+            </InteriorShading>
             <Overhangs>
               <Depth>2.0</Depth>
               <DistanceToTopOfWindow>1.0</DistanceToTopOfWindow>
-              <DistanceToBottomOfWindow>4.6</DistanceToBottomOfWindow>
+              <DistanceToBottomOfWindow>4.7</DistanceToBottomOfWindow>
             </Overhangs>
+            <FractionOperable>0.67</FractionOperable>
             <AttachedToWall idref='Wall2'/>
           </Window>
           <Window>
             <SystemIdentifier id='Window5'/>
-            <Area>94.9</Area>
+            <Area>79.1</Area>
             <Azimuth>180</Azimuth>
-            <UFactor>0.32</UFactor>
-            <SHGC>0.4</SHGC>
+            <UFactor>0.3</UFactor>
+            <SHGC>0.38</SHGC>
+            <InteriorShading>
+              <SystemIdentifier id='Window5InteriorShading'/>
+              <Type>light curtains</Type>
+            </InteriorShading>
             <Overhangs>
               <Depth>2.0</Depth>
               <DistanceToTopOfWindow>9.0</DistanceToTopOfWindow>
-              <DistanceToBottomOfWindow>13.0</DistanceToBottomOfWindow>
+              <DistanceToBottomOfWindow>12.9</DistanceToBottomOfWindow>
             </Overhangs>
+            <FractionOperable>0.67</FractionOperable>
             <AttachedToWall idref='Wall3'/>
           </Window>
           <Window>
             <SystemIdentifier id='Window6'/>
-            <Area>100.0</Area>
+            <Area>83.3</Area>
             <Azimuth>180</Azimuth>
-            <UFactor>0.32</UFactor>
-            <SHGC>0.4</SHGC>
+            <UFactor>0.3</UFactor>
+            <SHGC>0.38</SHGC>
+            <InteriorShading>
+              <SystemIdentifier id='Window6InteriorShading'/>
+              <Type>light curtains</Type>
+            </InteriorShading>
             <Overhangs>
               <Depth>2.0</Depth>
               <DistanceToTopOfWindow>1.0</DistanceToTopOfWindow>
-              <DistanceToBottomOfWindow>4.8</DistanceToBottomOfWindow>
+              <DistanceToBottomOfWindow>5.0</DistanceToBottomOfWindow>
             </Overhangs>
+            <FractionOperable>0.67</FractionOperable>
             <AttachedToWall idref='Wall3'/>
           </Window>
         </Windows>
@@ -327,7 +373,7 @@
             <AttachedToWall idref='Wall3'/>
             <Area>20.0</Area>
             <Azimuth>180</Azimuth>
-            <RValue>4.4</RValue>
+            <RValue>2.0</RValue>
           </Door>
         </Doors>
       </Enclosure>
@@ -357,13 +403,15 @@
               <CoolingSystemFuel>electricity</CoolingSystemFuel>
               <FractionCoolLoadServed>1.0</FractionCoolLoadServed>
               <AnnualCoolingEfficiency>
-                <Units>EER</Units>
-                <Value>8.5</Value>
+                <Units>CEER</Units>
+                <Value>8.4</Value>
               </AnnualCoolingEfficiency>
             </CoolingSystem>
           </HVACPlant>
           <HVACControl>
             <SystemIdentifier id='HVACControl1'/>
+            <SetpointTempHeatingSeason>68.0</SetpointTempHeatingSeason>
+            <SetpointTempCoolingSeason>78.0</SetpointTempCoolingSeason>
           </HVACControl>
           <HVACDistribution>
             <SystemIdentifier id='HVACDistribution1'/>
@@ -374,7 +422,7 @@
                   <DuctType>supply</DuctType>
                   <DuctLeakage>
                     <Units>Percent</Units>
-                    <Value>0.1</Value>
+                    <Value>0.05</Value>
                     <TotalOrToOutside>to outside</TotalOrToOutside>
                   </DuctLeakage>
                 </DuctLeakageMeasurement>
@@ -382,7 +430,7 @@
                   <DuctType>return</DuctType>
                   <DuctLeakage>
                     <Units>Percent</Units>
-                    <Value>0.1</Value>
+                    <Value>0.05</Value>
                     <TotalOrToOutside>to outside</TotalOrToOutside>
                   </DuctLeakage>
                 </DuctLeakageMeasurement>
@@ -407,18 +455,8 @@
               <SystemIdentifier id='VentilationFan1'/>
               <FanType>energy recovery ventilator</FanType>
               <UsedForWholeBuildingVentilation>true</UsedForWholeBuildingVentilation>
-              <TotalRecoveryEfficiency>0.48</TotalRecoveryEfficiency>
-              <SensibleRecoveryEfficiency>0.72</SensibleRecoveryEfficiency>
-            </VentilationFan>
-            <VentilationFan>
-              <SystemIdentifier id='VentilationFan2'/>
-              <FanLocation>kitchen</FanLocation>
-              <UsedForLocalVentilation>true</UsedForLocalVentilation>
-            </VentilationFan>
-            <VentilationFan>
-              <SystemIdentifier id='VentilationFan3'/>
-              <FanLocation>bath</FanLocation>
-              <UsedForLocalVentilation>true</UsedForLocalVentilation>
+              <TotalRecoveryEfficiency>0.6</TotalRecoveryEfficiency>
+              <SensibleRecoveryEfficiency>0.7</SensibleRecoveryEfficiency>
             </VentilationFan>
           </VentilationFans>
         </MechanicalVentilation>
@@ -427,15 +465,17 @@
             <SystemIdentifier id='WaterHeatingSystem1'/>
             <FuelType>fuel oil</FuelType>
             <WaterHeaterType>storage water heater</WaterHeaterType>
-            <TankVolume>40.0</TankVolume>
             <FractionDHWLoadServed>1.0</FractionDHWLoadServed>
-            <EnergyFactor>0.53</EnergyFactor>
+            <UniformEnergyFactor>0.61</UniformEnergyFactor>
           </WaterHeatingSystem>
           <HotWaterDistribution>
             <SystemIdentifier id='HotWaterDistribution1'/>
             <SystemType>
               <Standard/>
             </SystemType>
+            <PipeInsulation>
+              <PipeRValue>0.0</PipeRValue>
+            </PipeInsulation>
           </HotWaterDistribution>
           <WaterFixture>
             <SystemIdentifier id='WaterFixture1'/>
@@ -447,54 +487,53 @@
             <WaterFixtureType>faucet</WaterFixtureType>
             <LowFlow>false</LowFlow>
           </WaterFixture>
-          <extension>
-            <WaterFixturesUsageMultiplier>1.0</WaterFixturesUsageMultiplier>
-          </extension>
         </WaterHeating>
       </Systems>
       <Appliances>
         <ClothesWasher>
           <SystemIdentifier id='ClothesWasher1'/>
           <IntegratedModifiedEnergyFactor>2.92</IntegratedModifiedEnergyFactor>
-          <RatedAnnualkWh>75.0</RatedAnnualkWh>
+          <RatedAnnualkWh>125.0</RatedAnnualkWh>
           <LabelElectricRate>0.12</LabelElectricRate>
           <LabelGasRate>1.09</LabelGasRate>
-          <LabelAnnualGasCost>7.0</LabelAnnualGasCost>
+          <LabelAnnualGasCost>9.0</LabelAnnualGasCost>
           <LabelUsage>6.0</LabelUsage>
-          <Capacity>4.5</Capacity>
+          <Capacity>5.2</Capacity>
         </ClothesWasher>
         <ClothesDryer>
           <SystemIdentifier id='ClothesDryer1'/>
-          <FuelType>fuel oil</FuelType>
-          <CombinedEnergyFactor>3.03</CombinedEnergyFactor>
+          <FuelType>electricity</FuelType>
+          <DryingMethod>conventional</DryingMethod>
+          <CombinedEnergyFactor>3.73</CombinedEnergyFactor>
         </ClothesDryer>
         <Dishwasher>
           <SystemIdentifier id='Dishwasher1'/>
-          <RatedAnnualkWh>199.0</RatedAnnualkWh>
-          <PlaceSettingCapacity>12</PlaceSettingCapacity>
+          <RatedAnnualkWh>203.0</RatedAnnualkWh>
+          <PlaceSettingCapacity>8</PlaceSettingCapacity>
           <LabelElectricRate>0.12</LabelElectricRate>
           <LabelGasRate>1.09</LabelGasRate>
-          <LabelAnnualGasCost>18.0</LabelAnnualGasCost>
+          <LabelAnnualGasCost>14.2</LabelAnnualGasCost>
           <LabelUsage>4.0</LabelUsage>
         </Dishwasher>
         <Refrigerator>
           <SystemIdentifier id='Refrigerator1'/>
-          <RatedAnnualkWh>423.0</RatedAnnualkWh>
-          <PrimaryIndicator>true</PrimaryIndicator>
+          <RatedAnnualkWh>434.0</RatedAnnualkWh>
         </Refrigerator>
         <CookingRange>
           <SystemIdentifier id='CookingRange1'/>
-          <FuelType>fuel oil</FuelType>
+          <FuelType>electricity</FuelType>
+          <IsInduction>false</IsInduction>
         </CookingRange>
         <Oven>
           <SystemIdentifier id='Oven1'/>
+          <IsConvection>false</IsConvection>
         </Oven>
       </Appliances>
       <Lighting>
         <LightingGroup>
           <SystemIdentifier id='LightingGroup1'/>
           <Location>interior</Location>
-          <FractionofUnitsInLocation>0.1</FractionofUnitsInLocation>
+          <FractionofUnitsInLocation>0.0</FractionofUnitsInLocation>
           <LightingType>
             <CompactFluorescent/>
           </LightingType>
@@ -510,7 +549,7 @@
         <LightingGroup>
           <SystemIdentifier id='LightingGroup3'/>
           <Location>interior</Location>
-          <FractionofUnitsInLocation>0.0</FractionofUnitsInLocation>
+          <FractionofUnitsInLocation>0.5</FractionofUnitsInLocation>
           <LightingType>
             <LightEmittingDiode/>
           </LightingType>
@@ -534,14 +573,11 @@
         <LightingGroup>
           <SystemIdentifier id='LightingGroup6'/>
           <Location>exterior</Location>
-          <FractionofUnitsInLocation>0.0</FractionofUnitsInLocation>
+          <FractionofUnitsInLocation>0.5</FractionofUnitsInLocation>
           <LightingType>
             <LightEmittingDiode/>
           </LightingType>
         </LightingGroup>
-        <CeilingFan>
-          <SystemIdentifier id='CeilingFan1'/>
-        </CeilingFan>
       </Lighting>
       <MiscLoads>
         <PlugLoad>
@@ -568,6 +604,7 @@
           <AzimuthOfFrontOfHome>180</AzimuthOfFrontOfHome>
         </Site>
         <BuildingConstruction>
+          <YearBuilt>2000</YearBuilt>
           <ResidentialFacilityType>single-family attached</ResidentialFacilityType>
           <NumberofConditionedFloors>2.0</NumberofConditionedFloors>
           <NumberofConditionedFloorsAboveGrade>2.0</NumberofConditionedFloorsAboveGrade>
@@ -576,7 +613,7 @@
           <ConditionedFloorArea>4580.0</ConditionedFloorArea>
           <ConditionedBuildingVolume>36640.0</ConditionedBuildingVolume>
         </BuildingConstruction>
-      <extension>
+        <extension>
           <SchedulesFilePath>schedules_2.csv</SchedulesFilePath>
         </extension>
       </BuildingSummary>
@@ -585,7 +622,7 @@
           <SystemIdentifier id='WeatherStation_2'/>
           <Name>USA_NY_Buffalo-Greater.Buffalo.Intl.AP.725280_TMY3</Name>
           <extension>
-            <EPWFilePath>../../../weather/USA_NY_Buffalo-Greater.Buffalo.Intl.AP.725280_TMY3.epw</EPWFilePath>
+            <EPWFilePath>../../../../../weather/USA_NY_Buffalo-Greater.Buffalo.Intl.AP.725280_TMY3.epw</EPWFilePath>
           </extension>
         </WeatherStation>
       </ClimateandRiskZones>
@@ -593,13 +630,12 @@
         <AirInfiltration>
           <AirInfiltrationMeasurement>
             <SystemIdentifier id='AirInfiltrationMeasurement1_2'/>
-            <TypeOfInfiltrationLeakage>unit exterior only</TypeOfInfiltrationLeakage>
+            <TypeOfInfiltrationLeakage>unit total</TypeOfInfiltrationLeakage>
             <HousePressure>50.0</HousePressure>
             <BuildingAirLeakage>
               <UnitofMeasure>ACH</UnitofMeasure>
               <AirLeakage>3.0</AirLeakage>
             </BuildingAirLeakage>
-            <InfiltrationVolume>36640.0</InfiltrationVolume>
           </AirInfiltrationMeasurement>
         </AirInfiltration>
         <Attics>
@@ -632,8 +668,9 @@
             <InteriorAdjacentTo>attic - vented</InteriorAdjacentTo>
             <Area>1280.1</Area>
             <Azimuth>0</Azimuth>
+            <RoofType>asphalt or fiberglass shingles</RoofType>
+            <RoofColor>medium</RoofColor>
             <Pitch>6.0</Pitch>
-            <RadiantBarrier>false</RadiantBarrier>
             <Insulation>
               <SystemIdentifier id='Roof1Insulation_2'/>
               <AssemblyEffectiveRValue>2.3</AssemblyEffectiveRValue>
@@ -644,8 +681,9 @@
             <InteriorAdjacentTo>attic - vented</InteriorAdjacentTo>
             <Area>1280.1</Area>
             <Azimuth>180</Azimuth>
+            <RoofType>asphalt or fiberglass shingles</RoofType>
+            <RoofColor>medium</RoofColor>
             <Pitch>6.0</Pitch>
-            <RadiantBarrier>false</RadiantBarrier>
             <Insulation>
               <SystemIdentifier id='Roof2Insulation_2'/>
               <AssemblyEffectiveRValue>2.3</AssemblyEffectiveRValue>
@@ -662,9 +700,11 @@
             </WallType>
             <Area>1082.8</Area>
             <Azimuth>0</Azimuth>
+            <Siding>wood siding</Siding>
+            <Color>medium</Color>
             <Insulation>
               <SystemIdentifier id='Wall1Insulation_2'/>
-              <AssemblyEffectiveRValue>16.66666667</AssemblyEffectiveRValue>
+              <AssemblyEffectiveRValue>16.67</AssemblyEffectiveRValue>
             </Insulation>
           </Wall>
           <Wall>
@@ -690,9 +730,11 @@
             </WallType>
             <Area>1082.8</Area>
             <Azimuth>180</Azimuth>
+            <Siding>wood siding</Siding>
+            <Color>medium</Color>
             <Insulation>
               <SystemIdentifier id='Wall3Insulation_2'/>
-              <AssemblyEffectiveRValue>16.66666667</AssemblyEffectiveRValue>
+              <AssemblyEffectiveRValue>16.67</AssemblyEffectiveRValue>
             </Insulation>
           </Wall>
           <Wall>
@@ -750,7 +792,7 @@
             <Area>2290.0</Area>
             <Insulation>
               <SystemIdentifier id='Floor1Insulation_2'/>
-              <AssemblyEffectiveRValue>38.46153846</AssemblyEffectiveRValue>
+              <AssemblyEffectiveRValue>38.46</AssemblyEffectiveRValue>
             </Insulation>
           </Floor>
         </Floors>
@@ -774,59 +816,83 @@
                 <InsulationWidth>0.0</InsulationWidth>
               </Layer>
             </UnderSlabInsulation>
+            <extension>
+              <CarpetFraction>0.8</CarpetFraction>
+              <CarpetRValue>2.0</CarpetRValue>
+            </extension>
           </Slab>
         </Slabs>
         <Windows>
           <Window>
             <SystemIdentifier id='Window1_2'/>
-            <Area>97.5</Area>
+            <Area>81.2</Area>
             <Azimuth>0</Azimuth>
-            <UFactor>0.32</UFactor>
-            <SHGC>0.4</SHGC>
+            <UFactor>0.3</UFactor>
+            <SHGC>0.38</SHGC>
+            <InteriorShading>
+              <SystemIdentifier id='Window1InteriorShading_2'/>
+              <Type>light curtains</Type>
+            </InteriorShading>
             <Overhangs>
               <Depth>2.0</Depth>
               <DistanceToTopOfWindow>9.0</DistanceToTopOfWindow>
-              <DistanceToBottomOfWindow>12.8</DistanceToBottomOfWindow>
+              <DistanceToBottomOfWindow>12.9</DistanceToBottomOfWindow>
             </Overhangs>
+            <FractionOperable>0.67</FractionOperable>
             <AttachedToWall idref='Wall1_2'/>
           </Window>
           <Window>
             <SystemIdentifier id='Window2_2'/>
-            <Area>97.5</Area>
+            <Area>81.2</Area>
             <Azimuth>0</Azimuth>
-            <UFactor>0.32</UFactor>
-            <SHGC>0.4</SHGC>
+            <UFactor>0.3</UFactor>
+            <SHGC>0.38</SHGC>
+            <InteriorShading>
+              <SystemIdentifier id='Window2InteriorShading_2'/>
+              <Type>light curtains</Type>
+            </InteriorShading>
             <Overhangs>
               <Depth>2.0</Depth>
               <DistanceToTopOfWindow>1.0</DistanceToTopOfWindow>
-              <DistanceToBottomOfWindow>4.8</DistanceToBottomOfWindow>
+              <DistanceToBottomOfWindow>4.9</DistanceToBottomOfWindow>
             </Overhangs>
+            <FractionOperable>0.67</FractionOperable>
             <AttachedToWall idref='Wall1_2'/>
           </Window>
           <Window>
             <SystemIdentifier id='Window3_2'/>
-            <Area>94.9</Area>
+            <Area>79.1</Area>
             <Azimuth>180</Azimuth>
-            <UFactor>0.32</UFactor>
-            <SHGC>0.4</SHGC>
+            <UFactor>0.3</UFactor>
+            <SHGC>0.38</SHGC>
+            <InteriorShading>
+              <SystemIdentifier id='Window3InteriorShading_2'/>
+              <Type>light curtains</Type>
+            </InteriorShading>
             <Overhangs>
               <Depth>2.0</Depth>
               <DistanceToTopOfWindow>9.0</DistanceToTopOfWindow>
-              <DistanceToBottomOfWindow>13.0</DistanceToBottomOfWindow>
+              <DistanceToBottomOfWindow>12.9</DistanceToBottomOfWindow>
             </Overhangs>
+            <FractionOperable>0.67</FractionOperable>
             <AttachedToWall idref='Wall3_2'/>
           </Window>
           <Window>
             <SystemIdentifier id='Window4_2'/>
-            <Area>100.0</Area>
+            <Area>83.3</Area>
             <Azimuth>180</Azimuth>
-            <UFactor>0.32</UFactor>
-            <SHGC>0.4</SHGC>
+            <UFactor>0.3</UFactor>
+            <SHGC>0.38</SHGC>
+            <InteriorShading>
+              <SystemIdentifier id='Window4InteriorShading_2'/>
+              <Type>light curtains</Type>
+            </InteriorShading>
             <Overhangs>
               <Depth>2.0</Depth>
               <DistanceToTopOfWindow>1.0</DistanceToTopOfWindow>
-              <DistanceToBottomOfWindow>4.8</DistanceToBottomOfWindow>
+              <DistanceToBottomOfWindow>5.0</DistanceToBottomOfWindow>
             </Overhangs>
+            <FractionOperable>0.67</FractionOperable>
             <AttachedToWall idref='Wall3_2'/>
           </Window>
         </Windows>
@@ -836,7 +902,7 @@
             <AttachedToWall idref='Wall3_2'/>
             <Area>20.0</Area>
             <Azimuth>180</Azimuth>
-            <RValue>4.4</RValue>
+            <RValue>2.0</RValue>
           </Door>
         </Doors>
       </Enclosure>
@@ -866,13 +932,15 @@
               <CoolingSystemFuel>electricity</CoolingSystemFuel>
               <FractionCoolLoadServed>1.0</FractionCoolLoadServed>
               <AnnualCoolingEfficiency>
-                <Units>EER</Units>
-                <Value>8.5</Value>
+                <Units>CEER</Units>
+                <Value>8.4</Value>
               </AnnualCoolingEfficiency>
             </CoolingSystem>
           </HVACPlant>
           <HVACControl>
             <SystemIdentifier id='HVACControl1_2'/>
+            <SetpointTempHeatingSeason>68.0</SetpointTempHeatingSeason>
+            <SetpointTempCoolingSeason>78.0</SetpointTempCoolingSeason>
           </HVACControl>
           <HVACDistribution>
             <SystemIdentifier id='HVACDistribution1_2'/>
@@ -883,7 +951,7 @@
                   <DuctType>supply</DuctType>
                   <DuctLeakage>
                     <Units>Percent</Units>
-                    <Value>0.1</Value>
+                    <Value>0.05</Value>
                     <TotalOrToOutside>to outside</TotalOrToOutside>
                   </DuctLeakage>
                 </DuctLeakageMeasurement>
@@ -891,7 +959,7 @@
                   <DuctType>return</DuctType>
                   <DuctLeakage>
                     <Units>Percent</Units>
-                    <Value>0.1</Value>
+                    <Value>0.05</Value>
                     <TotalOrToOutside>to outside</TotalOrToOutside>
                   </DuctLeakage>
                 </DuctLeakageMeasurement>
@@ -916,18 +984,8 @@
               <SystemIdentifier id='VentilationFan1_2'/>
               <FanType>energy recovery ventilator</FanType>
               <UsedForWholeBuildingVentilation>true</UsedForWholeBuildingVentilation>
-              <TotalRecoveryEfficiency>0.48</TotalRecoveryEfficiency>
-              <SensibleRecoveryEfficiency>0.72</SensibleRecoveryEfficiency>
-            </VentilationFan>
-            <VentilationFan>
-              <SystemIdentifier id='VentilationFan2_2'/>
-              <FanLocation>kitchen</FanLocation>
-              <UsedForLocalVentilation>true</UsedForLocalVentilation>
-            </VentilationFan>
-            <VentilationFan>
-              <SystemIdentifier id='VentilationFan3_2'/>
-              <FanLocation>bath</FanLocation>
-              <UsedForLocalVentilation>true</UsedForLocalVentilation>
+              <TotalRecoveryEfficiency>0.6</TotalRecoveryEfficiency>
+              <SensibleRecoveryEfficiency>0.7</SensibleRecoveryEfficiency>
             </VentilationFan>
           </VentilationFans>
         </MechanicalVentilation>
@@ -936,15 +994,17 @@
             <SystemIdentifier id='WaterHeatingSystem1_2'/>
             <FuelType>fuel oil</FuelType>
             <WaterHeaterType>storage water heater</WaterHeaterType>
-            <TankVolume>40.0</TankVolume>
             <FractionDHWLoadServed>1.0</FractionDHWLoadServed>
-            <EnergyFactor>0.53</EnergyFactor>
+            <UniformEnergyFactor>0.61</UniformEnergyFactor>
           </WaterHeatingSystem>
           <HotWaterDistribution>
             <SystemIdentifier id='HotWaterDistribution1_2'/>
             <SystemType>
               <Standard/>
             </SystemType>
+            <PipeInsulation>
+              <PipeRValue>0.0</PipeRValue>
+            </PipeInsulation>
           </HotWaterDistribution>
           <WaterFixture>
             <SystemIdentifier id='WaterFixture1_2'/>
@@ -956,54 +1016,53 @@
             <WaterFixtureType>faucet</WaterFixtureType>
             <LowFlow>false</LowFlow>
           </WaterFixture>
-          <extension>
-            <WaterFixturesUsageMultiplier>1.0</WaterFixturesUsageMultiplier>
-          </extension>
         </WaterHeating>
       </Systems>
       <Appliances>
         <ClothesWasher>
           <SystemIdentifier id='ClothesWasher1_2'/>
           <IntegratedModifiedEnergyFactor>2.92</IntegratedModifiedEnergyFactor>
-          <RatedAnnualkWh>75.0</RatedAnnualkWh>
+          <RatedAnnualkWh>125.0</RatedAnnualkWh>
           <LabelElectricRate>0.12</LabelElectricRate>
           <LabelGasRate>1.09</LabelGasRate>
-          <LabelAnnualGasCost>7.0</LabelAnnualGasCost>
+          <LabelAnnualGasCost>9.0</LabelAnnualGasCost>
           <LabelUsage>6.0</LabelUsage>
-          <Capacity>4.5</Capacity>
+          <Capacity>5.2</Capacity>
         </ClothesWasher>
         <ClothesDryer>
           <SystemIdentifier id='ClothesDryer1_2'/>
-          <FuelType>fuel oil</FuelType>
-          <CombinedEnergyFactor>3.03</CombinedEnergyFactor>
+          <FuelType>electricity</FuelType>
+          <DryingMethod>conventional</DryingMethod>
+          <CombinedEnergyFactor>3.73</CombinedEnergyFactor>
         </ClothesDryer>
         <Dishwasher>
           <SystemIdentifier id='Dishwasher1_2'/>
-          <RatedAnnualkWh>199.0</RatedAnnualkWh>
-          <PlaceSettingCapacity>12</PlaceSettingCapacity>
+          <RatedAnnualkWh>203.0</RatedAnnualkWh>
+          <PlaceSettingCapacity>8</PlaceSettingCapacity>
           <LabelElectricRate>0.12</LabelElectricRate>
           <LabelGasRate>1.09</LabelGasRate>
-          <LabelAnnualGasCost>18.0</LabelAnnualGasCost>
+          <LabelAnnualGasCost>14.2</LabelAnnualGasCost>
           <LabelUsage>4.0</LabelUsage>
         </Dishwasher>
         <Refrigerator>
           <SystemIdentifier id='Refrigerator1_2'/>
-          <RatedAnnualkWh>423.0</RatedAnnualkWh>
-          <PrimaryIndicator>true</PrimaryIndicator>
+          <RatedAnnualkWh>434.0</RatedAnnualkWh>
         </Refrigerator>
         <CookingRange>
           <SystemIdentifier id='CookingRange1_2'/>
-          <FuelType>fuel oil</FuelType>
+          <FuelType>electricity</FuelType>
+          <IsInduction>false</IsInduction>
         </CookingRange>
         <Oven>
           <SystemIdentifier id='Oven1_2'/>
+          <IsConvection>false</IsConvection>
         </Oven>
       </Appliances>
       <Lighting>
         <LightingGroup>
           <SystemIdentifier id='LightingGroup1_2'/>
           <Location>interior</Location>
-          <FractionofUnitsInLocation>0.1</FractionofUnitsInLocation>
+          <FractionofUnitsInLocation>0.0</FractionofUnitsInLocation>
           <LightingType>
             <CompactFluorescent/>
           </LightingType>
@@ -1019,7 +1078,7 @@
         <LightingGroup>
           <SystemIdentifier id='LightingGroup3_2'/>
           <Location>interior</Location>
-          <FractionofUnitsInLocation>0.0</FractionofUnitsInLocation>
+          <FractionofUnitsInLocation>0.5</FractionofUnitsInLocation>
           <LightingType>
             <LightEmittingDiode/>
           </LightingType>
@@ -1043,14 +1102,11 @@
         <LightingGroup>
           <SystemIdentifier id='LightingGroup6_2'/>
           <Location>exterior</Location>
-          <FractionofUnitsInLocation>0.0</FractionofUnitsInLocation>
+          <FractionofUnitsInLocation>0.5</FractionofUnitsInLocation>
           <LightingType>
             <LightEmittingDiode/>
           </LightingType>
         </LightingGroup>
-        <CeilingFan>
-          <SystemIdentifier id='CeilingFan1_2'/>
-        </CeilingFan>
       </Lighting>
       <MiscLoads>
         <PlugLoad>
@@ -1077,6 +1133,7 @@
           <AzimuthOfFrontOfHome>180</AzimuthOfFrontOfHome>
         </Site>
         <BuildingConstruction>
+          <YearBuilt>2000</YearBuilt>
           <ResidentialFacilityType>single-family attached</ResidentialFacilityType>
           <NumberofConditionedFloors>2.0</NumberofConditionedFloors>
           <NumberofConditionedFloorsAboveGrade>2.0</NumberofConditionedFloorsAboveGrade>
@@ -1085,7 +1142,7 @@
           <ConditionedFloorArea>4580.0</ConditionedFloorArea>
           <ConditionedBuildingVolume>36640.0</ConditionedBuildingVolume>
         </BuildingConstruction>
-      <extension>
+        <extension>
           <SchedulesFilePath>schedules_3.csv</SchedulesFilePath>
         </extension>
       </BuildingSummary>
@@ -1094,7 +1151,7 @@
           <SystemIdentifier id='WeatherStation_3'/>
           <Name>USA_NY_Buffalo-Greater.Buffalo.Intl.AP.725280_TMY3</Name>
           <extension>
-            <EPWFilePath>../../../weather/USA_NY_Buffalo-Greater.Buffalo.Intl.AP.725280_TMY3.epw</EPWFilePath>
+            <EPWFilePath>../../../../../weather/USA_NY_Buffalo-Greater.Buffalo.Intl.AP.725280_TMY3.epw</EPWFilePath>
           </extension>
         </WeatherStation>
       </ClimateandRiskZones>
@@ -1102,13 +1159,12 @@
         <AirInfiltration>
           <AirInfiltrationMeasurement>
             <SystemIdentifier id='AirInfiltrationMeasurement1_3'/>
-            <TypeOfInfiltrationLeakage>unit exterior only</TypeOfInfiltrationLeakage>
+            <TypeOfInfiltrationLeakage>unit total</TypeOfInfiltrationLeakage>
             <HousePressure>50.0</HousePressure>
             <BuildingAirLeakage>
               <UnitofMeasure>ACH</UnitofMeasure>
               <AirLeakage>3.0</AirLeakage>
             </BuildingAirLeakage>
-            <InfiltrationVolume>36640.0</InfiltrationVolume>
           </AirInfiltrationMeasurement>
         </AirInfiltration>
         <Attics>
@@ -1141,8 +1197,9 @@
             <InteriorAdjacentTo>attic - vented</InteriorAdjacentTo>
             <Area>1280.1</Area>
             <Azimuth>0</Azimuth>
+            <RoofType>asphalt or fiberglass shingles</RoofType>
+            <RoofColor>medium</RoofColor>
             <Pitch>6.0</Pitch>
-            <RadiantBarrier>false</RadiantBarrier>
             <Insulation>
               <SystemIdentifier id='Roof1Insulation_3'/>
               <AssemblyEffectiveRValue>2.3</AssemblyEffectiveRValue>
@@ -1153,8 +1210,9 @@
             <InteriorAdjacentTo>attic - vented</InteriorAdjacentTo>
             <Area>1280.1</Area>
             <Azimuth>180</Azimuth>
+            <RoofType>asphalt or fiberglass shingles</RoofType>
+            <RoofColor>medium</RoofColor>
             <Pitch>6.0</Pitch>
-            <RadiantBarrier>false</RadiantBarrier>
             <Insulation>
               <SystemIdentifier id='Roof2Insulation_3'/>
               <AssemblyEffectiveRValue>2.3</AssemblyEffectiveRValue>
@@ -1171,9 +1229,11 @@
             </WallType>
             <Area>1082.8</Area>
             <Azimuth>0</Azimuth>
+            <Siding>wood siding</Siding>
+            <Color>medium</Color>
             <Insulation>
               <SystemIdentifier id='Wall1Insulation_3'/>
-              <AssemblyEffectiveRValue>16.66666667</AssemblyEffectiveRValue>
+              <AssemblyEffectiveRValue>16.67</AssemblyEffectiveRValue>
             </Insulation>
           </Wall>
           <Wall>
@@ -1199,9 +1259,11 @@
             </WallType>
             <Area>1082.8</Area>
             <Azimuth>180</Azimuth>
+            <Siding>wood siding</Siding>
+            <Color>medium</Color>
             <Insulation>
               <SystemIdentifier id='Wall3Insulation_3'/>
-              <AssemblyEffectiveRValue>16.66666667</AssemblyEffectiveRValue>
+              <AssemblyEffectiveRValue>16.67</AssemblyEffectiveRValue>
             </Insulation>
           </Wall>
           <Wall>
@@ -1259,7 +1321,7 @@
             <Area>2290.0</Area>
             <Insulation>
               <SystemIdentifier id='Floor1Insulation_3'/>
-              <AssemblyEffectiveRValue>38.46153846</AssemblyEffectiveRValue>
+              <AssemblyEffectiveRValue>38.46</AssemblyEffectiveRValue>
             </Insulation>
           </Floor>
         </Floors>
@@ -1283,59 +1345,83 @@
                 <InsulationWidth>0.0</InsulationWidth>
               </Layer>
             </UnderSlabInsulation>
+            <extension>
+              <CarpetFraction>0.8</CarpetFraction>
+              <CarpetRValue>2.0</CarpetRValue>
+            </extension>
           </Slab>
         </Slabs>
         <Windows>
           <Window>
             <SystemIdentifier id='Window1_3'/>
-            <Area>97.5</Area>
+            <Area>81.2</Area>
             <Azimuth>0</Azimuth>
-            <UFactor>0.32</UFactor>
-            <SHGC>0.4</SHGC>
+            <UFactor>0.3</UFactor>
+            <SHGC>0.38</SHGC>
+            <InteriorShading>
+              <SystemIdentifier id='Window1InteriorShading_3'/>
+              <Type>light curtains</Type>
+            </InteriorShading>
             <Overhangs>
               <Depth>2.0</Depth>
               <DistanceToTopOfWindow>9.0</DistanceToTopOfWindow>
-              <DistanceToBottomOfWindow>12.8</DistanceToBottomOfWindow>
+              <DistanceToBottomOfWindow>12.9</DistanceToBottomOfWindow>
             </Overhangs>
+            <FractionOperable>0.67</FractionOperable>
             <AttachedToWall idref='Wall1_3'/>
           </Window>
           <Window>
             <SystemIdentifier id='Window2_3'/>
-            <Area>97.5</Area>
+            <Area>81.2</Area>
             <Azimuth>0</Azimuth>
-            <UFactor>0.32</UFactor>
-            <SHGC>0.4</SHGC>
+            <UFactor>0.3</UFactor>
+            <SHGC>0.38</SHGC>
+            <InteriorShading>
+              <SystemIdentifier id='Window2InteriorShading_3'/>
+              <Type>light curtains</Type>
+            </InteriorShading>
             <Overhangs>
               <Depth>2.0</Depth>
               <DistanceToTopOfWindow>1.0</DistanceToTopOfWindow>
-              <DistanceToBottomOfWindow>4.8</DistanceToBottomOfWindow>
+              <DistanceToBottomOfWindow>4.9</DistanceToBottomOfWindow>
             </Overhangs>
+            <FractionOperable>0.67</FractionOperable>
             <AttachedToWall idref='Wall1_3'/>
           </Window>
           <Window>
             <SystemIdentifier id='Window3_3'/>
-            <Area>94.9</Area>
+            <Area>79.1</Area>
             <Azimuth>180</Azimuth>
-            <UFactor>0.32</UFactor>
-            <SHGC>0.4</SHGC>
+            <UFactor>0.3</UFactor>
+            <SHGC>0.38</SHGC>
+            <InteriorShading>
+              <SystemIdentifier id='Window3InteriorShading_3'/>
+              <Type>light curtains</Type>
+            </InteriorShading>
             <Overhangs>
               <Depth>2.0</Depth>
               <DistanceToTopOfWindow>9.0</DistanceToTopOfWindow>
-              <DistanceToBottomOfWindow>13.0</DistanceToBottomOfWindow>
+              <DistanceToBottomOfWindow>12.9</DistanceToBottomOfWindow>
             </Overhangs>
+            <FractionOperable>0.67</FractionOperable>
             <AttachedToWall idref='Wall3_3'/>
           </Window>
           <Window>
             <SystemIdentifier id='Window4_3'/>
-            <Area>100.0</Area>
+            <Area>83.3</Area>
             <Azimuth>180</Azimuth>
-            <UFactor>0.32</UFactor>
-            <SHGC>0.4</SHGC>
+            <UFactor>0.3</UFactor>
+            <SHGC>0.38</SHGC>
+            <InteriorShading>
+              <SystemIdentifier id='Window4InteriorShading_3'/>
+              <Type>light curtains</Type>
+            </InteriorShading>
             <Overhangs>
               <Depth>2.0</Depth>
               <DistanceToTopOfWindow>1.0</DistanceToTopOfWindow>
-              <DistanceToBottomOfWindow>4.8</DistanceToBottomOfWindow>
+              <DistanceToBottomOfWindow>5.0</DistanceToBottomOfWindow>
             </Overhangs>
+            <FractionOperable>0.67</FractionOperable>
             <AttachedToWall idref='Wall3_3'/>
           </Window>
         </Windows>
@@ -1345,7 +1431,7 @@
             <AttachedToWall idref='Wall3_3'/>
             <Area>20.0</Area>
             <Azimuth>180</Azimuth>
-            <RValue>4.4</RValue>
+            <RValue>2.0</RValue>
           </Door>
         </Doors>
       </Enclosure>
@@ -1375,13 +1461,15 @@
               <CoolingSystemFuel>electricity</CoolingSystemFuel>
               <FractionCoolLoadServed>1.0</FractionCoolLoadServed>
               <AnnualCoolingEfficiency>
-                <Units>EER</Units>
-                <Value>8.5</Value>
+                <Units>CEER</Units>
+                <Value>8.4</Value>
               </AnnualCoolingEfficiency>
             </CoolingSystem>
           </HVACPlant>
           <HVACControl>
             <SystemIdentifier id='HVACControl1_3'/>
+            <SetpointTempHeatingSeason>68.0</SetpointTempHeatingSeason>
+            <SetpointTempCoolingSeason>78.0</SetpointTempCoolingSeason>
           </HVACControl>
           <HVACDistribution>
             <SystemIdentifier id='HVACDistribution1_3'/>
@@ -1392,7 +1480,7 @@
                   <DuctType>supply</DuctType>
                   <DuctLeakage>
                     <Units>Percent</Units>
-                    <Value>0.1</Value>
+                    <Value>0.05</Value>
                     <TotalOrToOutside>to outside</TotalOrToOutside>
                   </DuctLeakage>
                 </DuctLeakageMeasurement>
@@ -1400,7 +1488,7 @@
                   <DuctType>return</DuctType>
                   <DuctLeakage>
                     <Units>Percent</Units>
-                    <Value>0.1</Value>
+                    <Value>0.05</Value>
                     <TotalOrToOutside>to outside</TotalOrToOutside>
                   </DuctLeakage>
                 </DuctLeakageMeasurement>
@@ -1425,18 +1513,8 @@
               <SystemIdentifier id='VentilationFan1_3'/>
               <FanType>energy recovery ventilator</FanType>
               <UsedForWholeBuildingVentilation>true</UsedForWholeBuildingVentilation>
-              <TotalRecoveryEfficiency>0.48</TotalRecoveryEfficiency>
-              <SensibleRecoveryEfficiency>0.72</SensibleRecoveryEfficiency>
-            </VentilationFan>
-            <VentilationFan>
-              <SystemIdentifier id='VentilationFan2_3'/>
-              <FanLocation>kitchen</FanLocation>
-              <UsedForLocalVentilation>true</UsedForLocalVentilation>
-            </VentilationFan>
-            <VentilationFan>
-              <SystemIdentifier id='VentilationFan3_3'/>
-              <FanLocation>bath</FanLocation>
-              <UsedForLocalVentilation>true</UsedForLocalVentilation>
+              <TotalRecoveryEfficiency>0.6</TotalRecoveryEfficiency>
+              <SensibleRecoveryEfficiency>0.7</SensibleRecoveryEfficiency>
             </VentilationFan>
           </VentilationFans>
         </MechanicalVentilation>
@@ -1445,15 +1523,17 @@
             <SystemIdentifier id='WaterHeatingSystem1_3'/>
             <FuelType>fuel oil</FuelType>
             <WaterHeaterType>storage water heater</WaterHeaterType>
-            <TankVolume>40.0</TankVolume>
             <FractionDHWLoadServed>1.0</FractionDHWLoadServed>
-            <EnergyFactor>0.53</EnergyFactor>
+            <UniformEnergyFactor>0.61</UniformEnergyFactor>
           </WaterHeatingSystem>
           <HotWaterDistribution>
             <SystemIdentifier id='HotWaterDistribution1_3'/>
             <SystemType>
               <Standard/>
             </SystemType>
+            <PipeInsulation>
+              <PipeRValue>0.0</PipeRValue>
+            </PipeInsulation>
           </HotWaterDistribution>
           <WaterFixture>
             <SystemIdentifier id='WaterFixture1_3'/>
@@ -1465,54 +1545,53 @@
             <WaterFixtureType>faucet</WaterFixtureType>
             <LowFlow>false</LowFlow>
           </WaterFixture>
-          <extension>
-            <WaterFixturesUsageMultiplier>1.0</WaterFixturesUsageMultiplier>
-          </extension>
         </WaterHeating>
       </Systems>
       <Appliances>
         <ClothesWasher>
           <SystemIdentifier id='ClothesWasher1_3'/>
           <IntegratedModifiedEnergyFactor>2.92</IntegratedModifiedEnergyFactor>
-          <RatedAnnualkWh>75.0</RatedAnnualkWh>
+          <RatedAnnualkWh>125.0</RatedAnnualkWh>
           <LabelElectricRate>0.12</LabelElectricRate>
           <LabelGasRate>1.09</LabelGasRate>
-          <LabelAnnualGasCost>7.0</LabelAnnualGasCost>
+          <LabelAnnualGasCost>9.0</LabelAnnualGasCost>
           <LabelUsage>6.0</LabelUsage>
-          <Capacity>4.5</Capacity>
+          <Capacity>5.2</Capacity>
         </ClothesWasher>
         <ClothesDryer>
           <SystemIdentifier id='ClothesDryer1_3'/>
-          <FuelType>fuel oil</FuelType>
-          <CombinedEnergyFactor>3.03</CombinedEnergyFactor>
+          <FuelType>electricity</FuelType>
+          <DryingMethod>conventional</DryingMethod>
+          <CombinedEnergyFactor>3.73</CombinedEnergyFactor>
         </ClothesDryer>
         <Dishwasher>
           <SystemIdentifier id='Dishwasher1_3'/>
-          <RatedAnnualkWh>199.0</RatedAnnualkWh>
-          <PlaceSettingCapacity>12</PlaceSettingCapacity>
+          <RatedAnnualkWh>203.0</RatedAnnualkWh>
+          <PlaceSettingCapacity>8</PlaceSettingCapacity>
           <LabelElectricRate>0.12</LabelElectricRate>
           <LabelGasRate>1.09</LabelGasRate>
-          <LabelAnnualGasCost>18.0</LabelAnnualGasCost>
+          <LabelAnnualGasCost>14.2</LabelAnnualGasCost>
           <LabelUsage>4.0</LabelUsage>
         </Dishwasher>
         <Refrigerator>
           <SystemIdentifier id='Refrigerator1_3'/>
-          <RatedAnnualkWh>423.0</RatedAnnualkWh>
-          <PrimaryIndicator>true</PrimaryIndicator>
+          <RatedAnnualkWh>434.0</RatedAnnualkWh>
         </Refrigerator>
         <CookingRange>
           <SystemIdentifier id='CookingRange1_3'/>
-          <FuelType>fuel oil</FuelType>
+          <FuelType>electricity</FuelType>
+          <IsInduction>false</IsInduction>
         </CookingRange>
         <Oven>
           <SystemIdentifier id='Oven1_3'/>
+          <IsConvection>false</IsConvection>
         </Oven>
       </Appliances>
       <Lighting>
         <LightingGroup>
           <SystemIdentifier id='LightingGroup1_3'/>
           <Location>interior</Location>
-          <FractionofUnitsInLocation>0.1</FractionofUnitsInLocation>
+          <FractionofUnitsInLocation>0.0</FractionofUnitsInLocation>
           <LightingType>
             <CompactFluorescent/>
           </LightingType>
@@ -1528,7 +1607,7 @@
         <LightingGroup>
           <SystemIdentifier id='LightingGroup3_3'/>
           <Location>interior</Location>
-          <FractionofUnitsInLocation>0.0</FractionofUnitsInLocation>
+          <FractionofUnitsInLocation>0.5</FractionofUnitsInLocation>
           <LightingType>
             <LightEmittingDiode/>
           </LightingType>
@@ -1552,14 +1631,11 @@
         <LightingGroup>
           <SystemIdentifier id='LightingGroup6_3'/>
           <Location>exterior</Location>
-          <FractionofUnitsInLocation>0.0</FractionofUnitsInLocation>
+          <FractionofUnitsInLocation>0.5</FractionofUnitsInLocation>
           <LightingType>
             <LightEmittingDiode/>
           </LightingType>
         </LightingGroup>
-        <CeilingFan>
-          <SystemIdentifier id='CeilingFan1_3'/>
-        </CeilingFan>
       </Lighting>
       <MiscLoads>
         <PlugLoad>
@@ -1586,6 +1662,7 @@
           <AzimuthOfFrontOfHome>180</AzimuthOfFrontOfHome>
         </Site>
         <BuildingConstruction>
+          <YearBuilt>2000</YearBuilt>
           <ResidentialFacilityType>single-family attached</ResidentialFacilityType>
           <NumberofConditionedFloors>2.0</NumberofConditionedFloors>
           <NumberofConditionedFloorsAboveGrade>2.0</NumberofConditionedFloorsAboveGrade>
@@ -1594,7 +1671,7 @@
           <ConditionedFloorArea>4580.0</ConditionedFloorArea>
           <ConditionedBuildingVolume>36640.0</ConditionedBuildingVolume>
         </BuildingConstruction>
-      <extension>
+        <extension>
           <SchedulesFilePath>schedules_4.csv</SchedulesFilePath>
         </extension>
       </BuildingSummary>
@@ -1603,7 +1680,7 @@
           <SystemIdentifier id='WeatherStation_4'/>
           <Name>USA_NY_Buffalo-Greater.Buffalo.Intl.AP.725280_TMY3</Name>
           <extension>
-            <EPWFilePath>../../../weather/USA_NY_Buffalo-Greater.Buffalo.Intl.AP.725280_TMY3.epw</EPWFilePath>
+            <EPWFilePath>../../../../../weather/USA_NY_Buffalo-Greater.Buffalo.Intl.AP.725280_TMY3.epw</EPWFilePath>
           </extension>
         </WeatherStation>
       </ClimateandRiskZones>
@@ -1611,13 +1688,12 @@
         <AirInfiltration>
           <AirInfiltrationMeasurement>
             <SystemIdentifier id='AirInfiltrationMeasurement1_4'/>
-            <TypeOfInfiltrationLeakage>unit exterior only</TypeOfInfiltrationLeakage>
+            <TypeOfInfiltrationLeakage>unit total</TypeOfInfiltrationLeakage>
             <HousePressure>50.0</HousePressure>
             <BuildingAirLeakage>
               <UnitofMeasure>ACH</UnitofMeasure>
               <AirLeakage>3.0</AirLeakage>
             </BuildingAirLeakage>
-            <InfiltrationVolume>36640.0</InfiltrationVolume>
           </AirInfiltrationMeasurement>
         </AirInfiltration>
         <Attics>
@@ -1650,8 +1726,9 @@
             <InteriorAdjacentTo>attic - vented</InteriorAdjacentTo>
             <Area>1280.1</Area>
             <Azimuth>0</Azimuth>
+            <RoofType>asphalt or fiberglass shingles</RoofType>
+            <RoofColor>medium</RoofColor>
             <Pitch>6.0</Pitch>
-            <RadiantBarrier>false</RadiantBarrier>
             <Insulation>
               <SystemIdentifier id='Roof1Insulation_4'/>
               <AssemblyEffectiveRValue>2.3</AssemblyEffectiveRValue>
@@ -1662,8 +1739,9 @@
             <InteriorAdjacentTo>attic - vented</InteriorAdjacentTo>
             <Area>1280.1</Area>
             <Azimuth>180</Azimuth>
+            <RoofType>asphalt or fiberglass shingles</RoofType>
+            <RoofColor>medium</RoofColor>
             <Pitch>6.0</Pitch>
-            <RadiantBarrier>false</RadiantBarrier>
             <Insulation>
               <SystemIdentifier id='Roof2Insulation_4'/>
               <AssemblyEffectiveRValue>2.3</AssemblyEffectiveRValue>
@@ -1680,9 +1758,11 @@
             </WallType>
             <Area>1082.8</Area>
             <Azimuth>0</Azimuth>
+            <Siding>wood siding</Siding>
+            <Color>medium</Color>
             <Insulation>
               <SystemIdentifier id='Wall1Insulation_4'/>
-              <AssemblyEffectiveRValue>16.66666667</AssemblyEffectiveRValue>
+              <AssemblyEffectiveRValue>16.67</AssemblyEffectiveRValue>
             </Insulation>
           </Wall>
           <Wall>
@@ -1708,9 +1788,11 @@
             </WallType>
             <Area>1082.8</Area>
             <Azimuth>180</Azimuth>
+            <Siding>wood siding</Siding>
+            <Color>medium</Color>
             <Insulation>
               <SystemIdentifier id='Wall3Insulation_4'/>
-              <AssemblyEffectiveRValue>16.66666667</AssemblyEffectiveRValue>
+              <AssemblyEffectiveRValue>16.67</AssemblyEffectiveRValue>
             </Insulation>
           </Wall>
           <Wall>
@@ -1722,9 +1804,11 @@
             </WallType>
             <Area>541.4</Area>
             <Azimuth>270</Azimuth>
+            <Siding>wood siding</Siding>
+            <Color>medium</Color>
             <Insulation>
               <SystemIdentifier id='Wall4Insulation_4'/>
-              <AssemblyEffectiveRValue>16.66666667</AssemblyEffectiveRValue>
+              <AssemblyEffectiveRValue>16.67</AssemblyEffectiveRValue>
             </Insulation>
           </Wall>
           <Wall>
@@ -1737,6 +1821,8 @@
             </WallType>
             <Area>143.1</Area>
             <Azimuth>270</Azimuth>
+            <Siding>wood siding</Siding>
+            <Color>medium</Color>
             <Insulation>
               <SystemIdentifier id='Wall5Insulation_4'/>
               <AssemblyEffectiveRValue>4.0</AssemblyEffectiveRValue>
@@ -1769,7 +1855,7 @@
             <Area>2290.0</Area>
             <Insulation>
               <SystemIdentifier id='Floor1Insulation_4'/>
-              <AssemblyEffectiveRValue>38.46153846</AssemblyEffectiveRValue>
+              <AssemblyEffectiveRValue>38.46</AssemblyEffectiveRValue>
             </Insulation>
           </Floor>
         </Floors>
@@ -1793,85 +1879,119 @@
                 <InsulationWidth>0.0</InsulationWidth>
               </Layer>
             </UnderSlabInsulation>
+            <extension>
+              <CarpetFraction>0.8</CarpetFraction>
+              <CarpetRValue>2.0</CarpetRValue>
+            </extension>
           </Slab>
         </Slabs>
         <Windows>
           <Window>
             <SystemIdentifier id='Window1_4'/>
-            <Area>97.5</Area>
+            <Area>81.2</Area>
             <Azimuth>0</Azimuth>
-            <UFactor>0.32</UFactor>
-            <SHGC>0.4</SHGC>
+            <UFactor>0.3</UFactor>
+            <SHGC>0.38</SHGC>
+            <InteriorShading>
+              <SystemIdentifier id='Window1InteriorShading_4'/>
+              <Type>light curtains</Type>
+            </InteriorShading>
             <Overhangs>
               <Depth>2.0</Depth>
               <DistanceToTopOfWindow>9.0</DistanceToTopOfWindow>
-              <DistanceToBottomOfWindow>12.8</DistanceToBottomOfWindow>
+              <DistanceToBottomOfWindow>12.9</DistanceToBottomOfWindow>
             </Overhangs>
+            <FractionOperable>0.67</FractionOperable>
             <AttachedToWall idref='Wall1_4'/>
           </Window>
           <Window>
             <SystemIdentifier id='Window2_4'/>
-            <Area>97.5</Area>
+            <Area>81.2</Area>
             <Azimuth>0</Azimuth>
-            <UFactor>0.32</UFactor>
-            <SHGC>0.4</SHGC>
+            <UFactor>0.3</UFactor>
+            <SHGC>0.38</SHGC>
+            <InteriorShading>
+              <SystemIdentifier id='Window2InteriorShading_4'/>
+              <Type>light curtains</Type>
+            </InteriorShading>
             <Overhangs>
               <Depth>2.0</Depth>
               <DistanceToTopOfWindow>1.0</DistanceToTopOfWindow>
-              <DistanceToBottomOfWindow>4.8</DistanceToBottomOfWindow>
+              <DistanceToBottomOfWindow>4.9</DistanceToBottomOfWindow>
             </Overhangs>
+            <FractionOperable>0.67</FractionOperable>
             <AttachedToWall idref='Wall1_4'/>
           </Window>
           <Window>
             <SystemIdentifier id='Window3_4'/>
-            <Area>94.9</Area>
+            <Area>79.1</Area>
             <Azimuth>180</Azimuth>
-            <UFactor>0.32</UFactor>
-            <SHGC>0.4</SHGC>
+            <UFactor>0.3</UFactor>
+            <SHGC>0.38</SHGC>
+            <InteriorShading>
+              <SystemIdentifier id='Window3InteriorShading_4'/>
+              <Type>light curtains</Type>
+            </InteriorShading>
             <Overhangs>
               <Depth>2.0</Depth>
               <DistanceToTopOfWindow>9.0</DistanceToTopOfWindow>
-              <DistanceToBottomOfWindow>13.0</DistanceToBottomOfWindow>
+              <DistanceToBottomOfWindow>12.9</DistanceToBottomOfWindow>
             </Overhangs>
+            <FractionOperable>0.67</FractionOperable>
             <AttachedToWall idref='Wall3_4'/>
           </Window>
           <Window>
             <SystemIdentifier id='Window4_4'/>
-            <Area>100.0</Area>
+            <Area>83.3</Area>
             <Azimuth>180</Azimuth>
-            <UFactor>0.32</UFactor>
-            <SHGC>0.4</SHGC>
+            <UFactor>0.3</UFactor>
+            <SHGC>0.38</SHGC>
+            <InteriorShading>
+              <SystemIdentifier id='Window4InteriorShading_4'/>
+              <Type>light curtains</Type>
+            </InteriorShading>
             <Overhangs>
               <Depth>2.0</Depth>
               <DistanceToTopOfWindow>1.0</DistanceToTopOfWindow>
-              <DistanceToBottomOfWindow>4.8</DistanceToBottomOfWindow>
+              <DistanceToBottomOfWindow>5.0</DistanceToBottomOfWindow>
             </Overhangs>
+            <FractionOperable>0.67</FractionOperable>
             <AttachedToWall idref='Wall3_4'/>
           </Window>
           <Window>
             <SystemIdentifier id='Window5_4'/>
-            <Area>48.7</Area>
+            <Area>40.6</Area>
             <Azimuth>270</Azimuth>
-            <UFactor>0.32</UFactor>
-            <SHGC>0.4</SHGC>
+            <UFactor>0.3</UFactor>
+            <SHGC>0.38</SHGC>
+            <InteriorShading>
+              <SystemIdentifier id='Window5InteriorShading_4'/>
+              <Type>light curtains</Type>
+            </InteriorShading>
             <Overhangs>
               <Depth>2.0</Depth>
               <DistanceToTopOfWindow>9.0</DistanceToTopOfWindow>
-              <DistanceToBottomOfWindow>12.6</DistanceToBottomOfWindow>
+              <DistanceToBottomOfWindow>12.7</DistanceToBottomOfWindow>
             </Overhangs>
+            <FractionOperable>0.67</FractionOperable>
             <AttachedToWall idref='Wall4_4'/>
           </Window>
           <Window>
             <SystemIdentifier id='Window6_4'/>
-            <Area>48.7</Area>
+            <Area>40.6</Area>
             <Azimuth>270</Azimuth>
-            <UFactor>0.32</UFactor>
-            <SHGC>0.4</SHGC>
+            <UFactor>0.3</UFactor>
+            <SHGC>0.38</SHGC>
+            <InteriorShading>
+              <SystemIdentifier id='Window6InteriorShading_4'/>
+              <Type>light curtains</Type>
+            </InteriorShading>
             <Overhangs>
               <Depth>2.0</Depth>
               <DistanceToTopOfWindow>1.0</DistanceToTopOfWindow>
-              <DistanceToBottomOfWindow>4.6</DistanceToBottomOfWindow>
+              <DistanceToBottomOfWindow>4.7</DistanceToBottomOfWindow>
             </Overhangs>
+            <FractionOperable>0.67</FractionOperable>
             <AttachedToWall idref='Wall4_4'/>
           </Window>
         </Windows>
@@ -1881,7 +2001,7 @@
             <AttachedToWall idref='Wall3_4'/>
             <Area>20.0</Area>
             <Azimuth>180</Azimuth>
-            <RValue>4.4</RValue>
+            <RValue>2.0</RValue>
           </Door>
         </Doors>
       </Enclosure>
@@ -1911,13 +2031,15 @@
               <CoolingSystemFuel>electricity</CoolingSystemFuel>
               <FractionCoolLoadServed>1.0</FractionCoolLoadServed>
               <AnnualCoolingEfficiency>
-                <Units>EER</Units>
-                <Value>8.5</Value>
+                <Units>CEER</Units>
+                <Value>8.4</Value>
               </AnnualCoolingEfficiency>
             </CoolingSystem>
           </HVACPlant>
           <HVACControl>
             <SystemIdentifier id='HVACControl1_4'/>
+            <SetpointTempHeatingSeason>68.0</SetpointTempHeatingSeason>
+            <SetpointTempCoolingSeason>78.0</SetpointTempCoolingSeason>
           </HVACControl>
           <HVACDistribution>
             <SystemIdentifier id='HVACDistribution1_4'/>
@@ -1928,7 +2050,7 @@
                   <DuctType>supply</DuctType>
                   <DuctLeakage>
                     <Units>Percent</Units>
-                    <Value>0.1</Value>
+                    <Value>0.05</Value>
                     <TotalOrToOutside>to outside</TotalOrToOutside>
                   </DuctLeakage>
                 </DuctLeakageMeasurement>
@@ -1936,7 +2058,7 @@
                   <DuctType>return</DuctType>
                   <DuctLeakage>
                     <Units>Percent</Units>
-                    <Value>0.1</Value>
+                    <Value>0.05</Value>
                     <TotalOrToOutside>to outside</TotalOrToOutside>
                   </DuctLeakage>
                 </DuctLeakageMeasurement>
@@ -1961,18 +2083,8 @@
               <SystemIdentifier id='VentilationFan1_4'/>
               <FanType>energy recovery ventilator</FanType>
               <UsedForWholeBuildingVentilation>true</UsedForWholeBuildingVentilation>
-              <TotalRecoveryEfficiency>0.48</TotalRecoveryEfficiency>
-              <SensibleRecoveryEfficiency>0.72</SensibleRecoveryEfficiency>
-            </VentilationFan>
-            <VentilationFan>
-              <SystemIdentifier id='VentilationFan2_4'/>
-              <FanLocation>kitchen</FanLocation>
-              <UsedForLocalVentilation>true</UsedForLocalVentilation>
-            </VentilationFan>
-            <VentilationFan>
-              <SystemIdentifier id='VentilationFan3_4'/>
-              <FanLocation>bath</FanLocation>
-              <UsedForLocalVentilation>true</UsedForLocalVentilation>
+              <TotalRecoveryEfficiency>0.6</TotalRecoveryEfficiency>
+              <SensibleRecoveryEfficiency>0.7</SensibleRecoveryEfficiency>
             </VentilationFan>
           </VentilationFans>
         </MechanicalVentilation>
@@ -1981,15 +2093,17 @@
             <SystemIdentifier id='WaterHeatingSystem1_4'/>
             <FuelType>fuel oil</FuelType>
             <WaterHeaterType>storage water heater</WaterHeaterType>
-            <TankVolume>40.0</TankVolume>
             <FractionDHWLoadServed>1.0</FractionDHWLoadServed>
-            <EnergyFactor>0.53</EnergyFactor>
+            <UniformEnergyFactor>0.61</UniformEnergyFactor>
           </WaterHeatingSystem>
           <HotWaterDistribution>
             <SystemIdentifier id='HotWaterDistribution1_4'/>
             <SystemType>
               <Standard/>
             </SystemType>
+            <PipeInsulation>
+              <PipeRValue>0.0</PipeRValue>
+            </PipeInsulation>
           </HotWaterDistribution>
           <WaterFixture>
             <SystemIdentifier id='WaterFixture1_4'/>
@@ -2001,54 +2115,53 @@
             <WaterFixtureType>faucet</WaterFixtureType>
             <LowFlow>false</LowFlow>
           </WaterFixture>
-          <extension>
-            <WaterFixturesUsageMultiplier>1.0</WaterFixturesUsageMultiplier>
-          </extension>
         </WaterHeating>
       </Systems>
       <Appliances>
         <ClothesWasher>
           <SystemIdentifier id='ClothesWasher1_4'/>
           <IntegratedModifiedEnergyFactor>2.92</IntegratedModifiedEnergyFactor>
-          <RatedAnnualkWh>75.0</RatedAnnualkWh>
+          <RatedAnnualkWh>125.0</RatedAnnualkWh>
           <LabelElectricRate>0.12</LabelElectricRate>
           <LabelGasRate>1.09</LabelGasRate>
-          <LabelAnnualGasCost>7.0</LabelAnnualGasCost>
+          <LabelAnnualGasCost>9.0</LabelAnnualGasCost>
           <LabelUsage>6.0</LabelUsage>
-          <Capacity>4.5</Capacity>
+          <Capacity>5.2</Capacity>
         </ClothesWasher>
         <ClothesDryer>
           <SystemIdentifier id='ClothesDryer1_4'/>
-          <FuelType>fuel oil</FuelType>
-          <CombinedEnergyFactor>3.03</CombinedEnergyFactor>
+          <FuelType>electricity</FuelType>
+          <DryingMethod>conventional</DryingMethod>
+          <CombinedEnergyFactor>3.73</CombinedEnergyFactor>
         </ClothesDryer>
         <Dishwasher>
           <SystemIdentifier id='Dishwasher1_4'/>
-          <RatedAnnualkWh>199.0</RatedAnnualkWh>
-          <PlaceSettingCapacity>12</PlaceSettingCapacity>
+          <RatedAnnualkWh>203.0</RatedAnnualkWh>
+          <PlaceSettingCapacity>8</PlaceSettingCapacity>
           <LabelElectricRate>0.12</LabelElectricRate>
           <LabelGasRate>1.09</LabelGasRate>
-          <LabelAnnualGasCost>18.0</LabelAnnualGasCost>
+          <LabelAnnualGasCost>14.2</LabelAnnualGasCost>
           <LabelUsage>4.0</LabelUsage>
         </Dishwasher>
         <Refrigerator>
           <SystemIdentifier id='Refrigerator1_4'/>
-          <RatedAnnualkWh>423.0</RatedAnnualkWh>
-          <PrimaryIndicator>true</PrimaryIndicator>
+          <RatedAnnualkWh>434.0</RatedAnnualkWh>
         </Refrigerator>
         <CookingRange>
           <SystemIdentifier id='CookingRange1_4'/>
-          <FuelType>fuel oil</FuelType>
+          <FuelType>electricity</FuelType>
+          <IsInduction>false</IsInduction>
         </CookingRange>
         <Oven>
           <SystemIdentifier id='Oven1_4'/>
+          <IsConvection>false</IsConvection>
         </Oven>
       </Appliances>
       <Lighting>
         <LightingGroup>
           <SystemIdentifier id='LightingGroup1_4'/>
           <Location>interior</Location>
-          <FractionofUnitsInLocation>0.1</FractionofUnitsInLocation>
+          <FractionofUnitsInLocation>0.0</FractionofUnitsInLocation>
           <LightingType>
             <CompactFluorescent/>
           </LightingType>
@@ -2064,7 +2177,7 @@
         <LightingGroup>
           <SystemIdentifier id='LightingGroup3_4'/>
           <Location>interior</Location>
-          <FractionofUnitsInLocation>0.0</FractionofUnitsInLocation>
+          <FractionofUnitsInLocation>0.5</FractionofUnitsInLocation>
           <LightingType>
             <LightEmittingDiode/>
           </LightingType>
@@ -2088,14 +2201,11 @@
         <LightingGroup>
           <SystemIdentifier id='LightingGroup6_4'/>
           <Location>exterior</Location>
-          <FractionofUnitsInLocation>0.0</FractionofUnitsInLocation>
+          <FractionofUnitsInLocation>0.5</FractionofUnitsInLocation>
           <LightingType>
             <LightEmittingDiode/>
           </LightingType>
         </LightingGroup>
-        <CeilingFan>
-          <SystemIdentifier id='CeilingFan1_4'/>
-        </CeilingFan>
       </Lighting>
       <MiscLoads>
         <PlugLoad>

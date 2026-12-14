@@ -553,7 +553,7 @@ module URBANopt
             # mappers/residential/util.rb
             args = {}
             require File.join(File.dirname(__FILE__), 'residential/util')
-            residential(scenario, feature, args, building_type)
+            residential(scenario, feature, args, building_type, @@logger)
 
             # Then onto optional "template" mapping
             # mappers/residential/template/util.rb
@@ -583,16 +583,14 @@ module URBANopt
               begin
                 csv_path = feature.resstock_buildstock_csv_path
                 buildstock_csv_path = File.absolute_path(File.join(File.dirname(__FILE__), '..', csv_path))
-              rescue StandardError
-                @@logger.error("\n resstock_buildstock_csv_path was not assigned by the user.")
+              rescue StandardError # optional: a feature needs only one of the two paths
               end
 
               uo_buildstock_mapping_csv_path = nil
               begin
                 mapping_csv_path = feature.uo_buildstock_mapping_csv_path
                 uo_buildstock_mapping_csv_path = File.absolute_path(File.join(File.dirname(__FILE__), '..', mapping_csv_path))
-              rescue StandardError
-                @@logger.error("\n uo_buildstock_mapping_csv_path was not assigned by the user")
+              rescue StandardError # optional: a feature needs only one of the two paths
               end
 
               require File.join(File.dirname(__FILE__), 'residential/samples/util')
@@ -634,7 +632,7 @@ module URBANopt
               end
             end
 
-            build_res_model_args = [:urbanopt_feature_id, :resstock_buildstock_csv_path, :resstock_building_id, :schedules_type, :schedules_random_seed, :schedules_variation, :geometry_num_floors_above_grade, :hpxml_dir, :output_dir]
+            build_res_model_args = [:urbanopt_feature_id, :resstock_buildstock_csv_path, :resstock_building_id, :schedules_type, :schedules_random_seed, :schedules_variation, :geometry_num_floors_above_grade, :geometry_building_num_units, :simulation_control_run_period_calendar_year, :hpxml_dir, :output_dir]
             args.each_key do |arg_name|
               unless default_args.key?(arg_name)
                 next if build_res_model_args.include?(arg_name)

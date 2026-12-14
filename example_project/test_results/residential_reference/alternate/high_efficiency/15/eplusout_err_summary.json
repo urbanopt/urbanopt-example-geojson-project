@@ -1,0 +1,25 @@
+{
+  "completed": true,
+  "warnings": 219,
+  "severe": 0,
+  "fatal_lines": 0,
+  "by_type": {
+    "Warning: Output:Meter: invalid Key Name# - not found.": 143,
+    "Warning: Meter:Custom# invalid Output Variable or Meter Name#": 48,
+    "Warning: Output:Meter:MeterFileOnly: invalid Key Name# - not found.": 10,
+    "Warning: Meter:Custom# no items assigned": 5,
+    "Warning: Output:Meter:MeterFileOnly requested for # (TimeStep), already on #. Will report to both eplusout.eso and eplusout.mtr": 2,
+    "Warning: Timestep: Requested number (#) is less than the suggested minimum of #.": 1,
+    "Warning: PerformancePrecisionTradeoffs: Carroll MRT radiant exchange method is selected.": 1,
+    "Warning: Entered Zone Volumes differ from calculated zone volume(s).": 1,
+    "Warning: CalculateZoneVolume: # zones are not fully enclosed. For more details use:  Output:Diagnostics,DisplayExtrawarnings;": 1,
+    "Warning: Check input. Pump nominal power or motor efficiency is set to #, for pump# LOOP PUMP": 1,
+    "Warning: Processing Monthly Tabular Reports: Variable names not valid for this simulation": 1,
+    "Warning: The resource referenced by LifeCycleCost:UsePriceEscalation# AVG  COMMERCIAL-ELECTRICITY\" has no energy cost.": 1,
+    "Warning: The resource referenced by LifeCycleCost:UsePriceEscalation# AVG  COMMERCIAL-DISTILLATE OIL\" has no energy cost.": 1,
+    "Warning: The resource referenced by LifeCycleCost:UsePriceEscalation# AVG  COMMERCIAL-RESIDUAL OIL\" has no energy cost.": 1,
+    "Warning: The resource referenced by LifeCycleCost:UsePriceEscalation# AVG  COMMERCIAL-NATURAL GAS\" has no energy cost.": 1,
+    "Warning: The resource referenced by LifeCycleCost:UsePriceEscalation# AVG  COMMERCIAL-COAL\" has no energy cost.": 1,
+    "Warning: The following Report Variables were requested but not generated -- check.rdd file": 1
+  }
+}
